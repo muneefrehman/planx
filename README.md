@@ -6,7 +6,7 @@ Web-based calendar and planning platform for education organisations (EU, GDPR-c
 
 | Folder      | Contents                                     |
 | ----------- | -------------------------------------------- |
-| `backend/`  | Spring Boot API (Java 25, Maven, PostgreSQL) |
+| `backend/`  | Spring Boot API (Java 21, Maven, PostgreSQL) |
 | `frontend/` | React + TypeScript web app (Vite, MUI)       |
 | `infra/`    | Deployment & cloud configuration             |
 | `docs/`     | Architecture docs and decision records (ADR) |
