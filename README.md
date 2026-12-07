@@ -14,7 +14,17 @@ Web-based calendar and planning platform for education organisations (EU, GDPR-c
 
 ## Getting started
 
-_Coming soon: local setup instructions._
+### Prerequisites
+- JDK 21 (Temurin), Docker (Docker Desktop or OrbStack), Node.js LTS
+
+### Backend
+```bash
+docker compose up -d                  # Postgres + Mailpit
+cd backend && ./mvnw spring-boot:run  # http://localhost:8080
+```
+- To use Supabase instead of local Postgres: copy `backend/.env.example` to `backend/.env` and fill in the values.
+- Emails sent locally: http://localhost:8025
+- Run all tests (Docker must be running): `./mvnw verify`
 
 ## Workflow
 
