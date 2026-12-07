@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react';
-import { CssBaseline, ThemeProvider } from '@mui/material';
+import { CssBaseline } from '@mui/material';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { theme } from '@/app/theme/theme';
+import dayjs from 'dayjs';
+import 'dayjs/locale/de';
+import AppTheme from '@/app/theme/AppTheme';
+import { datePickersCustomizations } from '@/app/theme/customizations/datePickers';
+
+dayjs.locale('de'); // German dates, weeks start on Monday
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -14,9 +21,11 @@ const queryClient = new QueryClient({
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider theme={theme} defaultMode="system">
+    <AppTheme themeComponents={datePickersCustomizations}>
       <CssBaseline enableColorScheme />
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    </ThemeProvider>
+      <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="de">
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      </LocalizationProvider>
+    </AppTheme>
   );
 }
