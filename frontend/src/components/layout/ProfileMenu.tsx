@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -12,15 +13,23 @@ import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownR
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
+import { paths } from '@/app/paths';
 import { useAuth } from '@/features/auth';
 
 const circleSize = 39;
 
 export default function ProfileMenu() {
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const menuOpen = Boolean(menuAnchor);
   const closeMenu = () => setMenuAnchor(null);
+
+  // Close the menu, then open the page
+  const goTo = (path: string) => {
+    closeMenu();
+    navigate(path);
+  };
 
   return (
     <>
@@ -62,20 +71,20 @@ export default function ProfileMenu() {
           <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{user?.email}</Typography>
         </Box>
         <Divider />
-        <MenuItem onClick={closeMenu}>
+        <MenuItem onClick={() => goTo(paths.profile)}>
           <ListItemIcon>
             <PersonRoundedIcon fontSize="small" />
           </ListItemIcon>
           Profil
         </MenuItem>
-        <MenuItem onClick={closeMenu}>
+        <MenuItem onClick={() => goTo(paths.settings)}>
           <ListItemIcon>
             <SettingsRoundedIcon fontSize="small" />
           </ListItemIcon>
           Einstellungen
         </MenuItem>
         {/* Phones only: the "i" button has no room in the top bar */}
-        <MenuItem onClick={closeMenu} sx={{ display: { xs: 'flex', sm: 'none' } }}>
+        <MenuItem onClick={() => goTo(paths.info)} sx={{ display: { xs: 'flex', sm: 'none' } }}>
           <ListItemIcon>
             <InfoOutlinedIcon fontSize="small" />
           </ListItemIcon>
