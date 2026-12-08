@@ -1,18 +1,25 @@
-import { useState } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation, useNavigate } from 'react-router';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Header from './Header';
 import SideMenu from './SideMenu';
 import MobileNav, { MOBILE_BAR_HEIGHT } from './MobileNav';
+import { getNavIdForPath, getPathForNavId } from './navItems';
+import { usePageTitle } from './usePageTitle';
 
 export default function AppLayout() {
-  // Shared by the side menu and the bottom bar (later: comes from the URL)
-  const [selectedNav, setSelectedNav] = useState('home');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const pageTitle = usePageTitle();
+
+  // The highlighted menu item comes from the URL, so it is corrected after a reload or when a link is opened directly.
+  const selectedNav = getNavIdForPath(location.pathname);
+  const handleSelect = (id: string) => navigate(getPathForNavId(id));
 
   return (
     <Box sx={{ display: 'flex' }}>
-      <SideMenu selected={selectedNav} onSelect={setSelectedNav} />
+      <title>{`${pageTitle} · PlanX`}</title>
+      <SideMenu selected={selectedNav} onSelect={handleSelect} />
 
       {/* Main content: the current page is rendered here */}
       <Box
@@ -42,7 +49,7 @@ export default function AppLayout() {
         </Stack>
       </Box>
 
-      <MobileNav selected={selectedNav} onSelect={setSelectedNav} />
+      <MobileNav selected={selectedNav} onSelect={handleSelect} />
     </Box>
   );
 }

@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router';
 import Stack from '@mui/material/Stack';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -6,7 +7,9 @@ import InputBase from '@mui/material/InputBase';
 import Tooltip from '@mui/material/Tooltip';
 import type { SxProps, Theme } from '@mui/material/styles';
 import ColorModeSwitch from '@/app/theme/ColorModeSwitch';
+import { paths } from '@/app/paths';
 import ProfileMenu from './ProfileMenu';
+import { usePageTitle } from './usePageTitle';
 
 const circleSize = 39;
 
@@ -44,13 +47,13 @@ function SearchBox({ sx = [] }: { sx?: SxProps<Theme> }) {
 
 interface HeaderProps {
   subtitle?: string;
-  title?: string;
+  title?: string; // Optional override; by default the title comes from the current route (router.tsx → handle.title)
 }
 
-export default function Header({
-  subtitle = 'Willkommen bei PlanX AZAV',
-  title = 'Dashboard',
-}: HeaderProps) {
+export default function Header({ subtitle = 'Willkommen bei PlanX AZAV', title }: HeaderProps) {
+  const navigate = useNavigate();
+  const pageTitle = usePageTitle();
+
   return (
     <Stack
       sx={{
@@ -89,7 +92,7 @@ export default function Header({
               color: 'planx.textPrimary',
             }}
           >
-            {title}
+            {title ?? pageTitle}
           </Typography>
         </Box>
 
@@ -116,6 +119,7 @@ export default function Header({
           <Tooltip title="Info">
             <ButtonBase
               aria-label="Info"
+              onClick={() => navigate(paths.info)}
               sx={{
                 width: circleSize,
                 height: circleSize,
