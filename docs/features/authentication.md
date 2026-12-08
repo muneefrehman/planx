@@ -1,6 +1,6 @@
 # Authentication
 
-> **Status:** Frontend done with a **simulated** backend · Real backend: planned
+> **Status:** Frontend done (sign-in, sign-out, route guards) with a **simulated** backend · Real backend: planned
 > **Last updated:** 2026-12-08
 
 ## Purpose
@@ -11,14 +11,16 @@ shown to signed-in users.
 
 ## Where the code lives
 
-| Part       | Location                                   | What it does                                               |
-| ---------- | ------------------------------------------ | ---------------------------------------------------------- |
-| Types      | `features/auth/types.ts`                   | `User` and `AuthContextValue` (what the auth state offers) |
-| Context    | `features/auth/context/authContext.ts`     | The "channel" the auth state travels through               |
-| Provider   | `features/auth/context/AuthProvider.tsx`   | Holds the state and the sign-in/out logic                  |
-| Hook       | `features/auth/hooks/useAuth.ts`           | How components read the auth state                         |
-| Guard      | `features/auth/components/RequireAuth.tsx` | Protects pages that need a signed-in user                  |
-| Public API | `features/auth/index.ts`                   | The only file other code imports from                      |
+| Part        | Location                                                                       | What it does                                               |
+| ----------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Types       | `features/auth/types.ts`                                                       | `User` and `AuthContextValue` (what the auth state offers) |
+| Context     | `features/auth/context/authContext.ts`                                         | The "channel" the auth state travels through               |
+| Provider    | `features/auth/context/AuthProvider.tsx`                                       | Holds the state and the sign-in/out logic                  |
+| Hook        | `features/auth/hooks/useAuth.ts`                                               | How components read the auth state                         |
+| Guard       | `features/auth/components/RequireAuth.tsx`                                     | Protects pages that need a signed-in user                  |
+| Public API  | `features/auth/index.ts`                                                       | The only file other code imports from                      |
+| Guest guard | `features/auth/components/RedirectIfSignedIn.tsx`                              | Sends signed-in users away from guest-only pages (sign-in) |
+| Sign-in UI  | `features/auth/components/SignIn.tsx`, `SignInField.tsx`, `ForgotPassword.tsx` | Sign-in form and "forgot password" dialog                  |
 
 Outside the feature, always import from `@/features/auth`:
 
@@ -71,11 +73,21 @@ User submits the sign-in form
 `signOut()` sets `user` to `null` and removes it from sessionStorage.
 Everything using `useAuth()` updates; guarded pages send the user to sign-in.
 
-### 5. Protecting pages
+### 5. Protecting pages (route guards)
 
-`RequireAuth` wraps the routes that need a signed-in user. If `user` is `null`, it
-redirects to the sign-in page; otherwise it shows the page. (Wired into the router in
-the "sign-in page" step.)
+Two guards in `app/router.tsx` decide who may see which page:
+
+```
+/sign-in   → RedirectIfSignedIn → SignInPage
+/ (and all app pages) → RequireAuth → AppLayout → page
+```
+
+- **`RequireAuth`**: nobody signed in → redirect to `/sign-in` and remember the wanted page
+  (`state.from`).
+- **`RedirectIfSignedIn`**: already signed in → redirect to the remembered page (default `/`).
+
+So after signing in, the user lands on the page they originally opened.
+New pages inside the app are automatically protected because they are children of `RequireAuth`.
 
 ### 6. Password reset
 

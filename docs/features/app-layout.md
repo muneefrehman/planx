@@ -30,13 +30,15 @@ The router is built in three levels. Each level wraps the one below it:
 
 ```
 router.tsx
-└── AuthProvider          → every page can ask "who is signed in?"
-    ├── AppLayout         → side menu + header + mobile nav
-    │   └── <Outlet />    → the page for the current URL
-    │       ├── /          Dashboard (Home)
-    │       ├── /calendar  Calendar      (later)
-    │       └── ...
-    └── *                 → "Seite nicht gefunden" (no frame)
+└── AuthProvider              → every page can ask "who is signed in?"
+    ├── RedirectIfSignedIn
+    │   └── /sign-in          Sign-in page (no frame)
+    ├── RequireAuth           → only signed-in users below this point
+    │   └── AppLayout         → side menu + header + mobile nav
+    │       └── <Outlet />    → the page for the current URL
+    │           ├── /          Dashboard (Home)
+    │           └── ...        (later: /calendar, ...)
+    └── *                     → "Seite nicht gefunden" (no frame)
 ```
 
 `<Outlet />` (from React Router) is a placeholder inside `AppLayout`.
