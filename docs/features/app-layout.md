@@ -61,6 +61,14 @@ so both always highlight the same item.
 The frame contains no theme setup. Theme, `CssBaseline` and date localisation are
 set up once for the whole app in `app/providers/AppProviders.tsx`.
 
+### Page titles
+
+Only **pages** set the browser tab title, with React 19's `<title>` element:
+`<title>Dashboard · PlanX</title>`. The layout (and any other shared component) must
+**not** render a `<title>`. React requires a single `<title>` at a time; rendering two
+(layout + page) crashed the app with `Failed to execute 'insertBefore' on 'Node'`.
+`index.html` contains the default title `PlanX`.
+
 ## Key decisions
 
 - **One layout for all pages** instead of each page drawing its own menu: no duplication,
