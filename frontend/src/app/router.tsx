@@ -1,7 +1,7 @@
 import { createBrowserRouter, Outlet } from 'react-router';
 import AppLayout from '@/components/layout/AppLayout';
 import { AuthProvider, RedirectIfSignedIn, RequireAuth } from '@/features/auth';
-import { HomePage } from '@/pages/HomePage';
+import { DashboardPage } from '@/pages/DashboardPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { SignInPage } from '@/pages/SignInPage';
 
@@ -26,10 +26,7 @@ export const router = createBrowserRouter([
           {
             // Every page inside the app frame (sidebar + header)
             element: <AppLayout />,
-            children: [
-              // Temporary: replaced by dashboard later
-              { index: true, element: <HomePage /> },
-            ],
+            children: [{ index: true, element: <DashboardPage /> }],
           },
         ],
       },

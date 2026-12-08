@@ -12,7 +12,6 @@ export default function AppLayout() {
 
   return (
     <Box sx={{ display: 'flex' }}>
-      <title>PlanX</title>
       <SideMenu selected={selectedNav} onSelect={setSelectedNav} />
 
       {/* Main content: the current page is rendered here */}
