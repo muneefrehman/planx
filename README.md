@@ -46,3 +46,4 @@ Checks: `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run bu
 - Branch per Linear issue: `feature/ARE-42-short-description`, `fix/ARE-57-...`
 - Open a pull request → review → squash merge.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `feat(calendar): ...`, `fix(auth): ...`
+- Every PR is checked automatically (backend tests, frontend lint/typecheck/build): see [docs/ci.md](docs/ci.md).
