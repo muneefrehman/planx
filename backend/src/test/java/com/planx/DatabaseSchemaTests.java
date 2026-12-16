@@ -10,7 +10,7 @@ import com.planx.subscription.domain.Subscription;
 import com.planx.subscription.repository.PlanRepository;
 import com.planx.subscription.repository.SubscriptionRepository;
 import com.planx.user.domain.Membership;
-import com.planx.user.MembershipRole;
+import com.planx.shared.security.MembershipRole;
 import com.planx.user.domain.User;
 import com.planx.user.repository.MembershipRepository;
 import com.planx.user.repository.UserRepository;

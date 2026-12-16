@@ -1,4 +1,4 @@
-package com.planx.user;
+package com.planx.shared.security;
 
 public enum MembershipRole {
 
