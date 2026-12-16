@@ -16,13 +16,32 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  session:
+    timeout: 60m # idle timeout: 60 min without a request ends the session
+    jdbc:
+      initialize-schema: never # Flyway creates the tables, not Spring Session
+      cleanup-cron: "0 */15 * * * *" # delete expired sessions every 15 minutes
 
 server:
   port: 8080
   shutdown: graceful
+  servlet:
+    session:
+      cookie:
+        name: PLANX_SESSION
+        http-only: true # JavaScript can't read it
+        secure: true # only sent over HTTPS
+        same-site: lax # not sent along with requests from other sites
+        path: /
 
 management:
   endpoints:
     web:
       exposure:
         include: health, info
+
+planx:
+  auth:
+    session-absolute-timeout: 12h
+    max-failed-logins: 5
+    lock-duration: 15m

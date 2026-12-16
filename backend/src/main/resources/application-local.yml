@@ -11,3 +11,9 @@ logging:
   level:
     com.planx: DEBUG
     org.hibernate.SQL: DEBUG
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false # localhost runs on plain http
