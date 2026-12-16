@@ -45,3 +45,5 @@ planx:
     session-absolute-timeout: 12h
     max-failed-logins: 5
     lock-duration: 15m
+    login-rate-limit: 10 # attempts per IP ...
+    login-rate-window: 1m # ... within this time window

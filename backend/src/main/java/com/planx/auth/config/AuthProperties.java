@@ -10,6 +10,8 @@ public record AuthProperties (
 
     Duration sessionAbsoluteTimeout,
     int maxFailedLogins,
-    Duration lockDuration
+    Duration lockDuration,
+    int loginRateLimit,
+    Duration loginRateWindow
 
 ) {}
