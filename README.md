@@ -47,3 +47,4 @@ Checks: `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run bu
 - Open a pull request → review → squash merge.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `feat(calendar): ...`, `fix(auth): ...`
 - Every PR is checked automatically (backend tests, frontend lint/typecheck/build): see [docs/ci.md](docs/ci.md).
+- Database design and conventions: [docs/database.md](docs/database.md)
