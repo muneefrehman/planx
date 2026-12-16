@@ -1,6 +1,7 @@
 package com.planx.user.repository;
 
 import com.planx.user.domain.Membership;
+import com.planx.user.domain.MembershipStatus;
 import com.planx.user.domain.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -14,4 +15,6 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
     List<Membership> findByOrganizationId(UUID organizationId);
 
     List<Membership> user(User user);
+
+    List<Membership> findByUserIdAndStatus(UUID userId, MembershipStatus status);
 }

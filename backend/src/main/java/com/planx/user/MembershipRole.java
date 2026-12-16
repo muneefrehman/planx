@@ -1,4 +1,4 @@
-package com.planx.user.domain;
+package com.planx.user;
 
 public enum MembershipRole {
 
