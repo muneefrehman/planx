@@ -1,0 +1,28 @@
+# ── OS / editors ──
+.DS_Store
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+
+# ── Environment & secrets ──
+.env
+.env.*
+!.env.example
+
+# ── Backend (Java / Maven) ──
+backend/target/
+*.class
+*.log
+hs_err_pid*
+
+# ── Frontend (Node / Vite) ──
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+npm-debug.log*
+
+# ── Tests / misc ──
+playwright-report/
+test-results/
