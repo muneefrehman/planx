@@ -48,3 +48,8 @@ Checks: `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run bu
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `feat(calendar): ...`, `fix(auth): ...`
 - Every PR is checked automatically (backend tests, frontend lint/typecheck/build): see [docs/ci.md](docs/ci.md).
 - Database design and conventions: [docs/database.md](docs/database.md)
+
+## ADRs
+
+- [0001 - Build PlanX as a web app instead of a desktop app](docs/adr/0001-web-app-instead-of-desktop.md)
+- [0002 - Session-based authentication inside the application](docs/adr/0002-session-based-authentication.md)
