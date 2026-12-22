@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -13,14 +13,16 @@ import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownR
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
+import SwapHorizRoundedIcon from '@mui/icons-material/SwapHorizRounded';
 import { paths } from '@/app/paths';
-import { useAuth } from '@/features/auth';
+import { roleLabels, useAuth } from '@/features/auth';
 
 const circleSize = 39;
 
 export default function ProfileMenu() {
-  const { user, signOut } = useAuth();
+  const { user, organization, organizations, signOut } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const menuOpen = Boolean(menuAnchor);
   const closeMenu = () => setMenuAnchor(null);
@@ -29,6 +31,12 @@ export default function ProfileMenu() {
   const goTo = (path: string) => {
     closeMenu();
     navigate(path);
+  };
+
+  // Open the picker and come back to this page after switching
+  const switchOrganization = () => {
+    closeMenu();
+    navigate(paths.selectOrganization, { state: { from: location } });
   };
 
   return (
@@ -40,6 +48,20 @@ export default function ProfileMenu() {
         onClick={(event) => setMenuAnchor(event.currentTarget)}
         sx={{ gap: 0.75, borderRadius: 999, pr: 0.5 }}
       >
+        {/* Desktop only: which organization am I working in? */}
+        {organization && (
+          <Box sx={{ display: { xs: 'none', md: 'block' }, textAlign: 'right', mr: 0.5 }}>
+            <Typography
+              noWrap
+              sx={{ fontSize: 13, fontWeight: 600, color: 'planx.textPrimary', maxWidth: 220 }}
+            >
+              {organization.name}
+            </Typography>
+            <Typography sx={{ fontSize: 12, color: 'planx.textSecondary' }}>
+              {roleLabels[organization.role]}
+            </Typography>
+          </Box>
+        )}
         <Avatar
           sx={{
             width: circleSize,
@@ -69,8 +91,21 @@ export default function ProfileMenu() {
         <Box sx={{ px: 2, py: 1 }}>
           <Typography sx={{ fontSize: 13, fontWeight: 600 }}>{user?.name}</Typography>
           <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{user?.email}</Typography>
+          {organization && (
+            <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 0.5 }}>
+              {organization.name} · {roleLabels[organization.role]}
+            </Typography>
+          )}
         </Box>
         <Divider />
+        {organizations.length > 1 && (
+          <MenuItem onClick={switchOrganization}>
+            <ListItemIcon>
+              <SwapHorizRoundedIcon fontSize="small" />
+            </ListItemIcon>
+            Organisation wechseln
+          </MenuItem>
+        )}
         <MenuItem onClick={() => goTo(paths.profile)}>
           <ListItemIcon>
             <PersonRoundedIcon fontSize="small" />
@@ -94,7 +129,7 @@ export default function ProfileMenu() {
         <MenuItem
           onClick={() => {
             closeMenu();
-            signOut();
+            void signOut();
           }}
         >
           <ListItemIcon>
