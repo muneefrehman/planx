@@ -6,6 +6,9 @@ spring:
   mail:
     host: localhost
     port: 1025
+  flyway:
+    # local only: normal migrations + made-up test users
+    locations: classpath:db/migration,classpath:db/local-data
 
 logging:
   level:
