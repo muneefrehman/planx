@@ -4,4 +4,4 @@ export { useAuth } from './hooks/useAuth';
 export { default as RequireAuth } from './components/RequireAuth';
 export { default as RedirectIfSignedIn } from './components/RedirectIfSignedIn';
 export { default as SignIn } from './components/SignIn';
-export type { User } from './types';
+export type { User, Organization, MembershipRole } from './types';
