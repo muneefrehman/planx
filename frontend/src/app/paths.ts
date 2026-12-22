@@ -11,4 +11,5 @@ export const paths = {
   settings: '/settings',
   info: '/info',
   profile: '/profile',
+  selectOrganization: '/organisation-waehlen',
 } as const;

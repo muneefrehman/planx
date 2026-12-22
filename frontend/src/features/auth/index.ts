@@ -3,5 +3,7 @@ export { AuthProvider } from './context/AuthProvider';
 export { useAuth } from './hooks/useAuth';
 export { default as RequireAuth } from './components/RequireAuth';
 export { default as RedirectIfSignedIn } from './components/RedirectIfSignedIn';
+export { default as SelectOrganization } from './components/SelectOrganization';
+export { roleLabels } from './roleLabels';
 export { default as SignIn } from './components/SignIn';
 export type { User, Organization, MembershipRole } from './types';
