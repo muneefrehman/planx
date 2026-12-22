@@ -1,6 +1,7 @@
 package com.planx.user.domain;
 
 import com.planx.shared.persistence.BaseEntity;
+import com.planx.shared.security.MembershipRole;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

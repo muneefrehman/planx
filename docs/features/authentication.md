@@ -1,7 +1,7 @@
 # Authentication
 
-> **Status:** Frontend done (sign-in, sign-out, route guards) with a **simulated** backend · Real backend: planned
-> **Last updated:** 2026-12-08
+> **Status:** Backend login done (sessions, CSRF, lockout, organization selection) · Frontend still **simulated**, connected in step 11 ·
+> **Last updated:** 2026-12-22
 
 ## Purpose
 
@@ -21,6 +21,16 @@ shown to signed-in users.
 | Public API  | `features/auth/index.ts`                                                       | The only file other code imports from                      |
 | Guest guard | `features/auth/components/RedirectIfSignedIn.tsx`                              | Sends signed-in users away from guest-only pages (sign-in) |
 | Sign-in UI  | `features/auth/components/SignIn.tsx`, `SignInField.tsx`, `ForgotPassword.tsx` | Sign-in form and "forgot password" dialog                  |
+| Login rules  | `backend/src/main/java/com/planx/auth/service/AuthService.java` | Password check, lockout, rate limit, organization choice                  |
+| Login API  | `auth/web/AuthController.java`, `auth/web/AuthExceptionHandler.java` | Endpoints, session handling, German error messages                  |
+| Request/response DTOs  | `auth/web/*Request.java`, `*Response.java`, `auth/mapper/AuthWebMapper.java` | JSON in and out (MapStruct)                  |
+| Security setup  | `auth/config/SecurityConfig.java`, `SessionCookieConfiguration.java`, `AbsoluteSessionTimeoutFilter.java`, `PasswordConfig.java` | Open URLs, CSRF, cookie, 12 h limit, Argon2id                  |
+| Logged-in user  | `shared/security/PlanxPrincipal.java`, `CurrentUser.java` | What the session stores; access from any module                  |
+| User and organization data  | `user/UserAccounts.java`, `organization/Organizations.java` | Public module APIs used by `auth`                 |
+| Database  | `V2026_12_16_1000__auth_create_spring_session.sql`, `V2026_12_16_1010__user_add_login_lockout.sql`| Session tables, lockout columns                 |
+| Local test users  | `backend/src/main/resources/db/local-data/R__local_test_users.sql` | Only with profile `local`                  |
+| Tests  | `UserLockoutTests`, `AuthServiceTests`, `AuthApiTests` | Rules, API, cookie                  |
+
 
 Outside the feature, always import from `@/features/auth`:
 
@@ -111,6 +121,68 @@ sessionStorage in the browser's dev tools and "sign in" as anyone. This is fine 
 the simulation. Real protection is always done by the **backend**: every API request
 is checked there, and the frontend only decides what to _show_.
 
+## Backend login (real)
+
+Decision and reasons: [ADR 0002](../adr/0002-session-based-authentication.md). Everything runs inside our backend, with no external login provider.
+
+### Endpoints
+
+| Endpoint | Login needed | Result |
+|---|---|---|
+| `GET /api/auth/csrf` | No | `204`, sets the `XSRF-TOKEN` cookie |
+| `POST /api/auth/login` `{email, password}` | No (CSRF yes) | `200` + `SessionResponse`, new `PLANX_SESSION` cookie |
+| `POST /api/auth/select-organization` `{organizationId}` | Yes | `200` + `SessionResponse`, new session ID |
+| `GET /api/auth/me` | Yes | `200` + `SessionResponse`, or `401` |
+| `POST /api/auth/logout` | Yes | `204`, session deleted |
+
+`SessionResponse` = `user` (id, email, fullName, superAdmin), `currentOrganization` (or `null`), `organizations` (all the user may choose), `organizationSelectionRequired`.
+
+### Login flow
+
+```
+Browser                         Backend
+  │ GET /api/auth/csrf  ───────►  XSRF-TOKEN cookie
+  │ POST /api/auth/login ──────►  1. rate limit per IP (10/min)
+  │  (X-XSRF-TOKEN header)        2. user exists? locked? password? active?
+  │                               3. active memberships in active organizations
+  │                               4. one → selected · several → picker · none → refused
+  │                               5. new session, principal stored in Postgres
+  │ ◄──────────────────────────── PLANX_SESSION cookie + SessionResponse
+  │ (several orgs) POST /select-organization → new session ID, org + role in session
+```
+
+### Security rules
+
+- **Session cookie** `PLANX_SESSION`: `HttpOnly`, `SameSite=Lax`, `Secure` outside `local`. It's built in `SessionCookieConfiguration`, because Spring Boot ignores `server.servlet.session.cookie.*` in tests and WAR deployments. `AuthApiTests` checks the cookie.
+- **Session lifetime:** 60 min idle, 12 h absolute. Sessions are stored in Postgres (Spring Session JDBC), so they survive a restart and can be deleted per user.
+- **New session ID** on login and on organization change (prevents session fixation).
+- **CSRF** for every POST, including login (prevents login CSRF).
+- **Passwords:** Argon2id. Outdated hashes are renewed on the next successful login.
+- **Lockout:** 5 wrong passwords → 15 minutes locked. The password isn't even checked while locked.
+- **Generic errors:** unknown email, wrong password and disabled account all give the same `401`. An unknown email takes as long as a wrong password.
+- **The organization always comes from the session** (`CurrentUser.organizationId()`), never from the request.
+
+### Error responses (`ProblemDetail`, German)
+
+| Status | When |
+|---|---|
+| 400 | Invalid input; `errors` contains one message per field |
+| 401 | Wrong login, or not logged in |
+| 403 | No active organization, or not your organization |
+| 423 | Account locked |
+| 429 | Too many attempts from one IP |
+
+### Local test users (profile `local` only)
+
+`admin@planx.test` (one organization), `coach@planx.test` (two organizations → picker), `superadmin@planx.test`. The password is in the comment of `R__local_test_users.sql`. Changing the file resets the users on the next start.
+
+### How to use it in other modules
+
+- **Any endpoint under `/api/**`** needs a login automatically. Open URLs are listed in `SecurityConfig`, and everything else is denied.
+- **The current user and organization:** `CurrentUser.get()`, `CurrentUser.organizationId()`. Always filter data by `organizationId()`.
+- **Roles:** `@PreAuthorize("hasRole('ADMIN')")` on a method. Roles are `ADMIN`, `STAFF`, `COACH` and `SUPER_ADMIN`.
+- **Tests with a logged-in user:** log in via MockMvc as in `AuthApiTests` (`loginRequest` + `sameSessionAs`).
+
 ## Current limitations / TODO (real backend)
 
 | Now (simulated)              | Planned (real)                                                                                                    |
@@ -121,6 +193,14 @@ is checked there, and the frontend only decides what to _show_.
 | `fakePasswordResetRequest`   | `POST /api/auth/password-reset` → backend e-mails a one-time link (Mailpit locally)                               |
 | `User` = email + name        | Adds `role` (Super Admin, Admin, Staff, Coach) and `organizationId`                                               |
 | Same menu for everyone       | Menu and pages filtered by role                                                                                   |
+
+- Frontend still uses the simulated login → step 11 connects it to this API.
+- Password reset and user invitations → step 12.
+- Disabling a user ends their sessions only at the next `/me`; deleting all their sessions immediately comes with user management.
+- `CurrentUser.organizationId()` without a selected organization gives a 500; needs a clear 403 once other modules use it.
+- The rate limit is kept in memory per server. Behind a proxy, the real client IP (`X-Forwarded-For`, trusted proxy only) must be configured.
+- The error handler only covers `AuthController`; a shared handler for all modules comes with the next API.
+- "Meine Geräte" (list and end own sessions) is possible later.
 
 Why `httpOnly` cookie + memory: JavaScript can't read an `httpOnly` cookie, so a malicious
 script (XSS) can't steal the long-lived refresh token, and the access token disappears
