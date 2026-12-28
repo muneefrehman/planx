@@ -55,6 +55,7 @@ router.tsx
     ├── RedirectIfSignedIn
     │   └── /sign-in             Sign-in page (no frame)
     ├── RequireAuth              → only signed-in users below this point
+    │   ├── /organisation-waehlen     → SelectOrganizationPage (full screen, no app frame)
     │   └── AppLayout            → side menu + header + mobile nav
     │       └── (pages)          errorElement: ErrorPage (inside the frame)
     │           ├── /            Dashboard

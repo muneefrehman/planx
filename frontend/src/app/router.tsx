@@ -15,6 +15,7 @@ import { TeilnehmerPage } from '@/pages/TeilnehmerPage';
 import { UploadPage } from '@/pages/UploadPage';
 import { InfoPage } from '@/pages/InfoPage';
 import { ProfilePage } from '@/pages/ProfilePage';
+import { SelectOrganizationPage } from '@/pages/SelectOrganizationPage';
 
 export const router = createBrowserRouter([
   {
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
         // Everything below needs a signed-in user
         element: <RequireAuth />,
         children: [
+          { path: paths.selectOrganization, element: <SelectOrganizationPage /> },
           {
             // Every page inside the app frame (sidebar + header)
             element: <AppLayout />,

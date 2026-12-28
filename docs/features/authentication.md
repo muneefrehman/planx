@@ -1,7 +1,6 @@
 # Authentication
 
-> **Status:** Backend login done (sessions, CSRF, lockout, organization selection) · Frontend still **simulated**, connected in step 11 ·
-> **Last updated:** 2026-12-22
+> **Status:** Done: real login (backend + frontend), organization selection and switching · Password reset: planned (step 12) · **Last updated:** 2026-12-22
 
 ## Purpose
 
@@ -29,7 +28,13 @@ shown to signed-in users.
 | User and organization data  | `user/UserAccounts.java`, `organization/Organizations.java` | Public module APIs used by `auth`                 |
 | Database  | `V2026_12_16_1000__auth_create_spring_session.sql`, `V2026_12_16_1010__user_add_login_lockout.sql`| Session tables, lockout columns                 |
 | Local test users  | `backend/src/main/resources/db/local-data/R__local_test_users.sql` | Only with profile `local`                  |
-| Tests  | `UserLockoutTests`, `AuthServiceTests`, `AuthApiTests` | Rules, API, cookie                  |
+| API client  | `frontend/src/lib/api-client.ts` | Sends the session cookie and the CSRF header with every request                  |
+| Error messages  | `frontend/src/lib/api-errors.ts` | Turns backend `ProblemDetail` errors into German text                  |
+| Auth API calls  | `features/auth/api/authApi.ts` | `fetchSession`, `login`, `selectOrganization`, `logout` + types                  |
+| Loading screen  | `features/auth/components/AuthLoading.tsx` | Spinner while the app checks the session on start                  |
+| Organization picker  | `features/auth/components/SelectOrganization.tsx`, `pages/SelectOrganizationPage.tsx` | `/organisation-waehlen`, after login and for switching                  |
+| Role names  | `features/auth/roleLabels.ts` | German role labels                  |
+| Header  | `components/layout/ProfileMenu.tsx`| Current organization, "Organisation wechseln", sign-out                  |
 
 
 Outside the feature, always import from `@/features/auth`:
@@ -71,11 +76,7 @@ App loads
 ```
 User submits the sign-in form
   → signIn(email, password)
-  → fakeSignInRequest(...)        (simulated: waits 0.8 s)
-       password "falsch" → throws "E-Mail oder Passwort ist falsch." → form shows the error
-       anything else     → returns { email, name }
   → setUser(user)                  → every component using useAuth() re-renders
-  → user saved in sessionStorage   → survives a page reload
 ```
 
 ### 4. Sign out
@@ -99,7 +100,37 @@ Two guards in `app/router.tsx` decide who may see which page:
 So after signing in, the user lands on the page they originally opened.
 New pages inside the app are automatically protected because they are children of `RequireAuth`.
 
-### 6. Password reset
+### 6. Frontend ↔ backend
+
+The frontend never decides who is logged in; it asks the backend.
+
+```
+App start ──► GET /api/auth/me ──► 200: logged in   │ 401: sign-in page
+                (spinner meanwhile: AuthLoading)
+
+Sign in ──► GET /api/auth/csrf (only if no XSRF-TOKEN cookie yet)
+        ──► POST /api/auth/login
+             ├─ one organization      → app
+             └─ several organizations → /organisation-waehlen → POST /select-organization → app
+```
+
+- **Session state** lives in the TanStack Query cache (key `['auth', 'session']`) and is filled from the backend's `SessionResponse`. Nothing about the user is stored in `localStorage` or `sessionStorage`.
+- **Cookies:** `PLANX_SESSION` is HttpOnly, so JavaScript can't read it. axios sends it automatically (`withCredentials`).
+- **CSRF:** axios copies the `XSRF-TOKEN` cookie into the `X-XSRF-TOKEN` header on every request to our own origin.
+- **Any 401** from any API call logs the user out in the app (interceptor in `AuthProvider`). This covers expired sessions and disabled users.
+- **Login, logout and organization switch clear the whole query cache**, so no data from the previous user or organization stays on screen.
+- **Errors:** the backend's German `detail` text is shown directly (`errorMessage()` in `lib/api-errors.ts`).
+
+**Route guards:**
+
+| Guard | Rule |
+|---|---|
+| `RequireAuth` | Loading → spinner · not logged in → `/sign-in` · organization needed → `/organisation-waehlen` (the wanted page is kept in `state.from`) |
+| `RedirectIfSignedIn` | Loading → spinner · logged in → the wanted page or `/` |
+
+**In other features:** use `useAuth()` for `user`, `organization` (with `role`) and `organizations`. API calls go through `apiClient`, and errors through `errorMessage(error, 'Fallback text')`.
+
+### 7. Password reset
 
 `requestPasswordReset(email)` is simulated: it waits 0.8 s and succeeds.
 The real version will make the backend send an e-mail with a reset link.
@@ -187,14 +218,10 @@ Browser                         Backend
 
 | Now (simulated)              | Planned (real)                                                                                                    |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `fakeSignInRequest`          | `POST /api/auth/login` → returns a short-lived **access token**; sets a **refresh token** in an `httpOnly` cookie |
-| User saved in sessionStorage | Access token kept **in memory only**; on app start `POST /api/auth/refresh` restores the session from the cookie  |
-| No tokens on API calls       | `lib/api-client.ts` adds `Authorization: Bearer <token>` to every request and refreshes automatically on `401`    |
 | `fakePasswordResetRequest`   | `POST /api/auth/password-reset` → backend e-mails a one-time link (Mailpit locally)                               |
 | `User` = email + name        | Adds `role` (Super Admin, Admin, Staff, Coach) and `organizationId`                                               |
 | Same menu for everyone       | Menu and pages filtered by role                                                                                   |
 
-- Frontend still uses the simulated login → step 11 connects it to this API.
 - Password reset and user invitations → step 12.
 - Disabling a user ends their sessions only at the next `/me`; deleting all their sessions immediately comes with user management.
 - `CurrentUser.organizationId()` without a selected organization gives a 500; needs a clear 403 once other modules use it.

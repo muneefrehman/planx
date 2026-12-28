@@ -1,11 +1,26 @@
+import type { SessionOrganization } from './api/authApi';
+
+export type { MembershipRole, SessionOrganization as Organization } from './api/authApi';
+
 export interface User {
+  id: string;
   email: string;
   name: string;
+  superAdmin: boolean;
 }
 
 export interface AuthContextValue {
+  /** 'loading' only while the app asks the backend who is logged in, right after it starts. */
+  status: 'loading' | 'ready';
   user: User | null;
+  /** The organization this session works in, or null until one is selected. */
+  organization: SessionOrganization | null;
+  /** All organizations the user may switch to. */
+  organizations: SessionOrganization[];
+  /** True if the user must pick an organization before using the app. */
+  needsOrganization: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signOut: () => void;
+  signOut: () => Promise<void>;
+  selectOrganization: (organizationId: string) => Promise<void>;
   requestPasswordReset: (email: string) => Promise<void>;
 }

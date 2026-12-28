@@ -1,63 +1,99 @@
-import { useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
-import type { User } from '../types';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '@/lib/api-client';
+import { errorMessage, errorStatus } from '@/lib/api-errors';
+import * as authApi from '../api/authApi';
+import type { Session } from '../api/authApi';
+import type { AuthContextValue } from '../types';
 import { AuthContext } from './authContext';
 
-const STORAGE_KEY = 'planx-user';
+/** Cache key of the session. Everything else in the cache belongs to the current user and organization. */
+const SESSION_KEY = ['auth', 'session'] as const;
 
-// Restore the signed-in user after a reload (only while the app is open)
-function loadUser(): User | null {
-  try {
-    const saved = sessionStorage.getItem(STORAGE_KEY);
-    return saved ? (JSON.parse(saved) as User) : null;
-  } catch {
-    return null;
-  }
-}
-
-// SIMULATED server request. Replace this function with the real backend call later.
-async function fakeSignInRequest(email: string, password: string): Promise<User> {
-  await new Promise((resolve) => setTimeout(resolve, 800)); // network delay
-  if (password === 'falsch') {
-    throw new Error('E-Mail oder Passwort ist falsch.');
-  }
-  return { email, name: email.split('@')[0] };
-}
-
-// SIMULATED password-reset request. Replace with the real backend call later.
+// SIMULATED password-reset request. Replaced by the real backend call in step 12.
 async function fakePasswordResetRequest(_email: string): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 800));
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(loadUser);
+  const queryClient = useQueryClient();
 
-  const signIn = async (email: string, password: string) => {
-    const signedInUser = await fakeSignInRequest(email, password);
-    setUser(signedInUser);
-    try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(signedInUser));
-    } catch {
-      // Storage not available: the user stays signed in until the next reload
-    }
-  };
+  // Ask the backend once when the app starts: is there a valid session cookie?
+  const sessionQuery = useQuery({
+    queryKey: SESSION_KEY,
+    queryFn: authApi.fetchSession,
+    staleTime: Infinity, // changes only through login, logout or organization switch
+    retry: false,
+  });
+  const session = sessionQuery.data ?? null;
 
-  const signOut = () => {
-    setUser(null);
-    try {
-      sessionStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Nothing to clean up
-    }
-  };
+  // Session expired or ended elsewhere: any 401 from the backend logs the user out in the app too.
+  useEffect(() => {
+    const id = apiClient.interceptors.response.use(undefined, (error: unknown) => {
+      if (errorStatus(error) === 401 && queryClient.getQueryData(SESSION_KEY)) {
+        queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] });
+        queryClient.setQueryData(SESSION_KEY, null);
+      }
+      return Promise.reject(error);
+    });
+    return () => apiClient.interceptors.response.eject(id);
+  }, [queryClient]);
 
-  const requestPasswordReset = async (email: string) => {
-    await fakePasswordResetRequest(email);
-  };
+  const value = useMemo<AuthContextValue>(() => {
+    /** Stores the new session and throws away data that belonged to the previous user or organization. */
+    const replaceSession = (next: Session | null) => {
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] });
+      queryClient.setQueryData(SESSION_KEY, next);
+    };
 
-  return (
-    <AuthContext.Provider value={{ user, signIn, signOut, requestPasswordReset }}>
-      {children}
-    </AuthContext.Provider>
-  );
+    const signIn = async (email: string, password: string) => {
+      try {
+        replaceSession(await authApi.login(email, password));
+      } catch (error) {
+        // SignIn shows error.message, so pass on the backend's German text
+        throw new Error(
+          errorMessage(error, 'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.'),
+          { cause: error },
+        );
+      }
+    };
+
+    const signOut = async () => {
+      try {
+        await authApi.logout();
+      } finally {
+        replaceSession(null); // logged out in the app even if the server couldn't be reached
+      }
+    };
+
+    const selectOrganization = async (organizationId: string) => {
+      try {
+        replaceSession(await authApi.selectOrganization(organizationId));
+      } catch (error) {
+        throw new Error(errorMessage(error, 'Die Organisation konnte nicht gewählt werden.'), {
+          cause: error,
+        });
+      }
+    };
+
+    return {
+      status: sessionQuery.isPending ? 'loading' : 'ready',
+      user: session && {
+        id: session.user.id,
+        email: session.user.email,
+        name: session.user.fullName,
+        superAdmin: session.user.superAdmin,
+      },
+      organization: session?.currentOrganization ?? null,
+      organizations: session?.organizations ?? [],
+      needsOrganization: session?.organizationSelectionRequired ?? false,
+      signIn,
+      signOut,
+      selectOrganization,
+      requestPasswordReset: fakePasswordResetRequest,
+    };
+  }, [session, sessionQuery.isPending, queryClient]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
