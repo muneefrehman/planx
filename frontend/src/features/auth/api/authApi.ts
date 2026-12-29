@@ -58,3 +58,26 @@ export async function logout(): Promise<void> {
   await ensureCsrfToken();
   await apiClient.post('/auth/logout');
 }
+
+/** Sends the reset link by e-mail. The backend never says whether the account exists. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  await ensureCsrfToken();
+  await apiClient.post('/auth/password-reset/request', { email });
+}
+
+/** Whether a reset link can still be used. */
+export async function isResetTokenValid(token: string): Promise<boolean> {
+  await ensureCsrfToken();
+  try {
+    await apiClient.post('/auth/password-reset/check', { token });
+    return true;
+  } catch (error) {
+    if (errorStatus(error) === 410) return false;
+    throw error;
+  }
+}
+
+export async function confirmPasswordReset(token: string, password: string): Promise<void> {
+  await ensureCsrfToken();
+  await apiClient.post('/auth/password-reset/confirm', { token, password });
+}

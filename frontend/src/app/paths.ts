@@ -12,4 +12,5 @@ export const paths = {
   info: '/info',
   profile: '/profile',
   selectOrganization: '/organisation-waehlen',
+  resetPassword: '/passwort-zuruecksetzen',
 } as const;

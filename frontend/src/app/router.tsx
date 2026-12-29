@@ -16,6 +16,7 @@ import { UploadPage } from '@/pages/UploadPage';
 import { InfoPage } from '@/pages/InfoPage';
 import { ProfilePage } from '@/pages/ProfilePage';
 import { SelectOrganizationPage } from '@/pages/SelectOrganizationPage';
+import { ResetPasswordPage } from '@/pages/ResetPasswordPage';
 
 export const router = createBrowserRouter([
   {
@@ -82,6 +83,8 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      // Works signed in or not, so it's outside both guards
+      { path: paths.resetPassword, element: <ResetPasswordPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
