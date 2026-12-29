@@ -21,6 +21,11 @@ spring:
     jdbc:
       initialize-schema: never # Flyway creates the tables, not Spring Session
       cleanup-cron: "0 */15 * * * *" # delete expired sessions every 15 minutes
+  mail:
+    properties:
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
 
 server:
   port: 8080
