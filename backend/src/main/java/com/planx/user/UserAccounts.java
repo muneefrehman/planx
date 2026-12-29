@@ -21,4 +21,7 @@ public interface UserAccounts {
     /** Stores a new hash, e.g. when the hashing parameters were strengthened. */
     void updatePasswordHash(UUID userId, String newPasswordHash);
 
+    /** The user chose a new password via an e-mail link. Also ends a login lock. */
+    void resetPassword(UUID userId, String newPasswordHash);
+
 }

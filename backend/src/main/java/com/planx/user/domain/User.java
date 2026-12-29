@@ -75,4 +75,11 @@ public class User extends BaseEntity {
         lastLoginAt = now;
     }
 
+    /** The user proved who they are via the e-mail link, so a login lock ends as well. */
+    public void resetPassword(String newPasswordHash) {
+        passwordHash = newPasswordHash;
+        failedLoginAttempts = 0;
+        lockedUntil = null;
+    }
+
 }
