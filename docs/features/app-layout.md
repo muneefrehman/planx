@@ -51,17 +51,25 @@ Titles are set per route in `router.tsx` with `handle: { title: '…' }`.
 
 ```
 router.tsx
-└── AuthProvider                 errorElement: ErrorPage (full screen)
-    ├── RedirectIfSignedIn
-    │   └── /sign-in             Sign-in page (no frame)
-    ├── RequireAuth              → only signed-in users below this point
-    │   ├── /organisation-waehlen     → SelectOrganizationPage (full screen, no app frame)
-    │   └── AppLayout            → side menu + header + mobile nav
-    │       └── (pages)          errorElement: ErrorPage (inside the frame)
-    │           ├── /            Dashboard
-    │           ├── /calendar    Kalender
-    │           └── ...          (see table above)
-    └── *                        "Seite nicht gefunden" (no frame)
+└── AuthProvider                          → every page can ask "who is signed in?" (errors: ErrorPage)
+    ├── RedirectIfSignedIn                → guest-only pages
+    │   └── /sign-in                      → SignInPage
+    ├── RequireAuth                       → everything below needs a signed-in user
+    │   ├── /organisation-waehlen         → SelectOrganizationPage (full screen, no app frame)
+    │   └── AppLayout                     → side menu + header
+    │       └── ErrorPage (errorElement)  → if a page crashes, the menu stays usable
+    │           ├── /                     → DashboardPage
+    │           ├── /calendar             → CalendarPage
+    │           ├── /massnahmen           → MassnahmenPage
+    │           ├── /teilnehmer           → TeilnehmerPage
+    │           ├── /dokumente            → DokumentePage
+    │           ├── /pruefung             → PruefungPage
+    │           ├── /upload               → UploadPage
+    │           ├── /settings             → SettingsPage
+    │           ├── /info                 → InfoPage
+    │           └── /profile              → ProfilePage
+    ├── /passwort-zuruecksetzen           → ResetPasswordPage (signed in or not, no app frame)
+    └── *                                 → NotFoundPage
 ```
 
 `<Outlet />` (from React Router) is a placeholder inside `AppLayout`.

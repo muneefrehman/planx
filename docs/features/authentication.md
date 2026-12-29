@@ -1,6 +1,6 @@
 # Authentication
 
-> **Status:** Done: real login (backend + frontend), organization selection and switching · Password reset: planned (step 12) · **Last updated:** 2026-12-22
+> **Status:** Done: login, organization selection, password reset · Invitations: planned (step 12.6) · **Last updated:** 2026-12-29
 
 ## Purpose
 
@@ -34,7 +34,12 @@ shown to signed-in users.
 | Loading screen  | `features/auth/components/AuthLoading.tsx` | Spinner while the app checks the session on start                  |
 | Organization picker  | `features/auth/components/SelectOrganization.tsx`, `pages/SelectOrganizationPage.tsx` | `/organisation-waehlen`, after login and for switching                  |
 | Role names  | `features/auth/roleLabels.ts` | German role labels                  |
-| Header  | `components/layout/ProfileMenu.tsx`| Current organization, "Organisation wechseln", sign-out                  |
+| One-time links  | `auth/service/OneTimeTokenService.java`, `auth/domain/OneTimeToken.java`| Creates, checks and uses up the tokens in e-mail links                  |
+| Password reset  | `auth/service/PasswordResetService.java`, `PasswordResetMailer.java`, `auth/web/PasswordResetController.java`| Rules, sending in the background, API                  |
+| Password rules  | `auth/service/PasswordPolicy.java`, `resources/common-passwords.txt`| Length and easy-to-guess passwords                  |
+| Link validity  | `auth/config/LinkProperties.java`, `planx.auth.links` in `application.yml`| 30 minutes (reset), 7 days (invitation)                  |
+| Reset page  | `features/auth/components/ResetPassword.tsx`, `ResetPasswordForm.tsx`, `pages/ResetPasswordPage.tsx`| `/passwort-zuruecksetzen`                  |
+| Tests  | `OneTimeTokenSchemaTests`, `OneTimeTokenServiceTests`, `PasswordPolicyTests`, `PasswordResetApiTests`| Links, rules, API                  |
 
 
 Outside the feature, always import from `@/features/auth`:
@@ -132,8 +137,36 @@ Sign in ──► GET /api/auth/csrf (only if no XSRF-TOKEN cookie yet)
 
 ### 7. Password reset
 
-`requestPasswordReset(email)` is simulated: it waits 0.8 s and succeeds.
-The real version will make the backend send an e-mail with a reset link.
+```
+"Passwort vergessen?" → POST /request → always 202
+                                └─ in the background: active user? → create link → send e-mail
+
+Link in the e-mail → /passwort-zuruecksetzen#token=... → POST /check
+                                                          ├─ 204: show the form
+                                                          └─ 410: "Link ungültig"
+
+New password → POST /confirm → password saved, link used up, lock cleared, all sessions ended
+```
+
+| Endpoint (`/api/auth/password-reset`) | Body | Answer |
+|---|---|---|
+| `POST /request` | `email` | `202`, or `429` after 10 requests per IP in 15 minutes |
+| `POST /check` | `token` | `204` or `410` |
+| `POST /confirm` | `token`, `password` | `204`, `400` (weak password) or `410` |
+
+### Security rules
+
+- **The answer never reveals whether an account exists.** The user is looked up in the background, so the response time doesn't reveal it either.
+- **Only the SHA-256 hash of a token is stored.** The token itself exists only in the e-mail.
+- **The token comes after `#`**, so browsers never send it to a server as part of the address. The page also removes it from the address bar.
+- **A link works once, for 30 minutes.** A new link cancels the old one. A database lock stops two requests from using the same link.
+- **At most 3 e-mails per address in 15 minutes.** Further requests still get `202`, but nothing is sent.
+- **All or nothing:** if saving fails, the old password and the link stay valid.
+- **All sessions end** after a reset, on every device.
+
+### Password rules
+
+At least 12 and at most 128 characters, at least 5 different characters, and not in `common-passwords.txt`. There are no forced special characters and no regular changes. The frontend only checks the minimum length for quick feedback; the backend decides.
 
 ## Key decisions
 
@@ -218,7 +251,6 @@ Browser                         Backend
 
 | Now (simulated)              | Planned (real)                                                                                                    |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `fakePasswordResetRequest`   | `POST /api/auth/password-reset` → backend e-mails a one-time link (Mailpit locally)                               |
 | `User` = email + name        | Adds `role` (Super Admin, Admin, Staff, Coach) and `organizationId`                                               |
 | Same menu for everyone       | Menu and pages filtered by role                                                                                   |
 
