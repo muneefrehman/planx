@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<!-- Mail programs ignore most CSS files, so all styles are written directly on the elements -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${content.subject()}">Betreff</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f3f4f6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f3f4f6;">
+  <tr>
+    <td align="center" style="padding: 32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+             style="max-width: 520px; background-color: #ffffff; border-radius: 12px; font-family: Arial, Helvetica, sans-serif; color: #1f2937;">
+        <tr>
+          <td style="padding: 32px;">
+            <p style="margin: 0 0 24px; font-size: 20px; font-weight: bold;">PlanX</p>
+            <h1 th:text="${content.subject()}" style="margin: 0 0 16px; font-size: 22px;">Betreff</h1>
+            <p th:text="${content.greeting()}" style="margin: 0 0 12px; font-size: 16px; line-height: 24px;">Anrede</p>
+            <p th:text="${content.text()}" style="margin: 0 0 24px; font-size: 16px; line-height: 24px;">Text</p>
+            <p style="margin: 0 0 24px;">
+              <a th:href="${content.link()}" th:text="${content.buttonLabel()}"
+                 style="display: inline-block; padding: 12px 24px; background-color: #1f2937; color: #ffffff; font-size: 16px; font-weight: bold; text-decoration: none; border-radius: 8px;">Button</a>
+            </p>
+            <p th:text="${content.note()}" style="margin: 0 0 24px; font-size: 14px; line-height: 21px; color: #4b5563;">Hinweis</p>
+            <p style="margin: 0; font-size: 13px; line-height: 20px; color: #4b5563;">
+              Falls der Button nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:<br>
+              <span th:text="${content.link()}" style="word-break: break-all;">Link</span>
+            </p>
+          </td>
+        </tr>
+      </table>
+      <p style="margin: 16px 0 0; font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #6b7280;">
+        Diese E-Mail wurde automatisch von PlanX gesendet.
+      </p>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

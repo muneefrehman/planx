@@ -10,6 +10,11 @@ spring:
     # local only: normal migrations + made-up test users
     locations: classpath:db/migration,classpath:db/local-data
 
+planx:
+  frontend-url: http://localhost:5173 # links in e-mails point here
+  mail:
+    from: noreply@planx.test
+
 logging:
   level:
     com.planx: DEBUG

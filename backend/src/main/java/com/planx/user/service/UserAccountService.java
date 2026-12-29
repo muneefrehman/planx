@@ -65,6 +65,12 @@ class UserAccountService implements UserAccounts {
         load(userId).setPasswordHash(newPasswordHash);
     }
 
+    @Override
+    @Transactional
+    public void resetPassword(UUID userId, String newPasswordHash) {
+        load(userId).resetPassword(newPasswordHash);
+    }
+
     private User load(UUID userId) {
         return users.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found" + userId));
     }

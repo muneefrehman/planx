@@ -22,5 +22,8 @@ export interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   selectOrganization: (organizationId: string) => Promise<void>;
+  /** Asks the backend to send a reset link by e-mail. */
   requestPasswordReset: (email: string) => Promise<void>;
+  /** Sets a new password with the token from the e-mail. Ends all sessions, also the one in this browser. */
+  resetPassword: (token: string, password: string) => Promise<void>;
 }

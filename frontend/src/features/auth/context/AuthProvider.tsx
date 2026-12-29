@@ -11,11 +11,6 @@ import { AuthContext } from './authContext';
 /** Cache key of the session. Everything else in the cache belongs to the current user and organization. */
 const SESSION_KEY = ['auth', 'session'] as const;
 
-// SIMULATED password-reset request. Replaced by the real backend call in step 12.
-async function fakePasswordResetRequest(_email: string): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 800));
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
@@ -77,6 +72,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
+    const requestPasswordReset = async (email: string) => {
+      try {
+        await authApi.requestPasswordReset(email);
+      } catch (error) {
+        throw new Error(errorMessage(error, 'Die E-Mail konnte nicht angefordert werden.'), {
+          cause: error,
+        });
+      }
+    };
+
+    const resetPassword = async (token: string, password: string) => {
+      await authApi.confirmPasswordReset(token, password);
+      replaceSession(null); // the backend has ended all sessions of this user
+    };
+
     return {
       status: sessionQuery.isPending ? 'loading' : 'ready',
       user: session && {
@@ -91,7 +101,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
       selectOrganization,
-      requestPasswordReset: fakePasswordResetRequest,
+      requestPasswordReset,
+      resetPassword,
     };
   }, [session, sessionQuery.isPending, queryClient]);
 
