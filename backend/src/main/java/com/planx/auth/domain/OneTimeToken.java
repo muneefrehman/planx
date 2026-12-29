@@ -40,4 +40,13 @@ public class OneTimeToken extends BaseEntity {
         this.expiresAt = expiresAt;
     }
 
+    /** True if the link has this purpose, hasn't been used and hasn't expired. */
+    public boolean isUsable(TokenPurpose expectedPurpose, Instant now) {
+        return purpose == expectedPurpose && usedAt == null && now.isBefore(expiresAt);
+    }
+
+    public void markUsed(Instant now) {
+        this.usedAt = now;
+    }
+
 }

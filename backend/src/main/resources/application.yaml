@@ -47,3 +47,6 @@ planx:
     lock-duration: 15m
     login-rate-limit: 10 # attempts per IP ...
     login-rate-window: 1m # ... within this time window
+    links:
+      password-reset-validity: 30m
+      invitation-validity: 7d
