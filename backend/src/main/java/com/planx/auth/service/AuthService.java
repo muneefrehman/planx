@@ -4,10 +4,7 @@ import com.planx.auth.config.AuthProperties;
 import com.planx.organization.OrganizationSummary;
 import com.planx.organization.Organizations;
 import com.planx.shared.security.PlanxPrincipal;
-import com.planx.user.UserAccounts;
-import com.planx.user.UserCredentials;
-import com.planx.user.UserMembership;
-import com.planx.user.UserStatus;
+import com.planx.user.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -34,18 +31,21 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final LoginRateLimiter rateLimiter;
     private final AuthProperties properties;
+    private final UserInvitations userInvitations;
 
     /** Checked against when the email is unknown, so that case takes as long as a wrong password. */
     private final String dummyHash;
 
     AuthService(
         UserAccounts userAccounts,
+        UserInvitations userInvitations,
         Organizations organizations,
         PasswordEncoder passwordEncoder,
         LoginRateLimiter rateLimiter,
         AuthProperties properties
     ) {
         this.userAccounts = userAccounts;
+        this.userInvitations = userInvitations;
         this.organizations = organizations;
         this.passwordEncoder = passwordEncoder;
         this.rateLimiter = rateLimiter;
@@ -89,7 +89,7 @@ public class AuthService {
         if (options.size() == 1) {
             OrganizationOption only = options.getFirst();
             principal = principal.withOrganization(only.id(), only.role());
-        } else if (options.isEmpty() && !user.superAdmin()) {
+        } else if (options.isEmpty() && !user.superAdmin() && userInvitations.findOpenByUser(user.id()).isEmpty()) {
             throw new LoginFailedException(LoginFailedException.Reason.NO_ACTIVE_ORGANIZATION);
         }
         return new LoginResult(principal, options);
