@@ -46,6 +46,32 @@ class EmailService implements Emails {
         ));
     }
 
+    @Override
+    public void sendInvitation(String to, String organizationName, String token, Duration validity) {
+        send(to, new EmailContent(
+            "Einladung zu PlanX",
+            "Guten Tag,",
+            organizationName + " hat Sie eingeladen, mit PlanX zu arbeiten. "
+                + "Über den folgenden Link legen Sie Ihren Namen und Ihr Passwort fest.",
+            "Einladung annehmen",
+            properties.frontendUrl() + "/einladung-annehmen#token=" + token,
+            "Der Link ist " + validity.toDays() + " Tage gültig und funktioniert nur einmal. "
+                + "Falls Sie diese Einladung nicht erwartet haben, können Sie die E-Mail ignorieren."));
+    }
+
+    @Override
+    public void sendInvitationToExistingUser(String to, String fullName, String organizationName, Duration validity) {
+        send(to, new EmailContent(
+            "Einladung zu " + organizationName,
+            "Guten Tag " + fullName + ",",
+            organizationName + " hat Sie eingeladen, dort mit PlanX zu arbeiten. "
+                + "Melden Sie sich mit Ihrem bestehenden Konto an, um die Einladung anzunehmen.",
+            "Einladung ansehen",
+            properties.frontendUrl() + "/einladungen",
+            "Die Einladung ist " + validity.toDays() + " Tage gültig. "
+                + "Falls Sie sie nicht erwartet haben, können Sie diese E-Mail ignorieren."));
+    }
+
     private void send(String to, EmailContent content) {
         MimeMessage message = mailSender.createMimeMessage();
         try {
