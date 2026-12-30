@@ -3,6 +3,8 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/planx}
     username: ${DB_USERNAME:planx}
     password: ${DB_PASSWORD:planx}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
   mail:
     host: localhost
     port: 1025
