@@ -1,5 +1,6 @@
 import { apiClient } from '@/lib/api-client';
 import { errorStatus } from '@/lib/api-errors';
+import { ensureCsrfToken } from '@/lib/csrf';
 
 export type MembershipRole = 'ADMIN' | 'STAFF' | 'COACH';
 
@@ -22,13 +23,6 @@ export interface Session {
   currentOrganization: SessionOrganization | null;
   organizations: SessionOrganization[];
   organizationSelectionRequired: boolean;
-}
-
-/** Makes sure the XSRF-TOKEN cookie exists before the first POST. */
-async function ensureCsrfToken(): Promise<void> {
-  if (!document.cookie.split('; ').some((cookie) => cookie.startsWith('XSRF-TOKEN='))) {
-    await apiClient.get('/auth/csrf');
-  }
 }
 
 /** The current session, or null if nobody is logged in. */

@@ -14,6 +14,7 @@ import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import SwapHorizRoundedIcon from '@mui/icons-material/SwapHorizRounded';
+import GroupRoundedIcon from '@mui/icons-material/GroupRounded';
 import { paths } from '@/app/paths';
 import { roleLabels, useAuth } from '@/features/auth';
 
@@ -112,6 +113,14 @@ export default function ProfileMenu() {
           </ListItemIcon>
           Profil
         </MenuItem>
+        {organization?.role === 'ADMIN' && (
+          <MenuItem onClick={() => goTo(paths.benutzer)}>
+            <ListItemIcon>
+              <GroupRoundedIcon fontSize="small" />
+            </ListItemIcon>
+            Benutzer
+          </MenuItem>
+        )}
         <MenuItem onClick={() => goTo(paths.settings)}>
           <ListItemIcon>
             <SettingsRoundedIcon fontSize="small" />

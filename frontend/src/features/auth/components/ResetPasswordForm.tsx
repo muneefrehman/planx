@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
+import FormField from '@/components/FormField';
 import { errorMessage, errorStatus } from '@/lib/api-errors';
 import { useAuth } from '../hooks/useAuth';
 
@@ -62,7 +62,7 @@ export default function ResetPasswordForm({ token, onChanged, onExpired }: Reset
   return (
     <Stack component="form" onSubmit={handleSubmit} noValidate spacing={2}>
       {formError && <Alert severity="error">{formError}</Alert>}
-      <TextField
+      <FormField
         label="Neues Passwort"
         type={type}
         value={password}
@@ -76,7 +76,7 @@ export default function ResetPasswordForm({ token, onChanged, onExpired }: Reset
         autoFocus
         fullWidth
       />
-      <TextField
+      <FormField
         label="Neues Passwort wiederholen"
         type={type}
         value={repeated}

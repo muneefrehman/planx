@@ -1,6 +1,6 @@
 import { createBrowserRouter, Outlet } from 'react-router';
 import AppLayout from '@/components/layout/AppLayout';
-import { AuthProvider, RedirectIfSignedIn, RequireAuth } from '@/features/auth';
+import { AuthProvider, RedirectIfSignedIn, RequireAdmin, RequireAuth } from '@/features/auth';
 import { paths } from '@/app/paths';
 import { CalendarPage } from '@/pages/CalendarPage';
 import { DashboardPage } from '@/pages/DashboardPage';
@@ -17,6 +17,7 @@ import { InfoPage } from '@/pages/InfoPage';
 import { ProfilePage } from '@/pages/ProfilePage';
 import { SelectOrganizationPage } from '@/pages/SelectOrganizationPage';
 import { ResetPasswordPage } from '@/pages/ResetPasswordPage';
+import { BenutzerPage } from '@/pages/BenutzerPage';
 
 export const router = createBrowserRouter([
   {
@@ -77,6 +78,17 @@ export const router = createBrowserRouter([
                   { path: paths.upload, element: <UploadPage />, handle: { title: 'Upload' } },
                   { path: paths.info, element: <InfoPage />, handle: { title: 'Info' } },
                   { path: paths.profile, element: <ProfilePage />, handle: { title: 'Profil' } },
+                  {
+                    // Only for Admins of the current organization
+                    element: <RequireAdmin />,
+                    children: [
+                      {
+                        path: paths.benutzer,
+                        element: <BenutzerPage />,
+                        handle: { title: 'Benutzer' },
+                      },
+                    ],
+                  },
                 ],
               },
             ],
