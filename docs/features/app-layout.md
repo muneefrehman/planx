@@ -56,6 +56,7 @@ router.tsx
     │   └── /sign-in                      → SignInPage
     ├── RequireAuth                       → everything below needs a signed-in user
     │   ├── /organisation-waehlen         → SelectOrganizationPage (full screen, no app frame)
+    │   ├── /einladungen                  → ReceivedInvitationsPage (full screen, no app frame)
     │   └── AppLayout                     → side menu + header
     │       └── ErrorPage (errorElement)  → if a page crashes, the menu stays usable
     │           ├── /                     → DashboardPage
@@ -67,8 +68,11 @@ router.tsx
     │           ├── /upload               → UploadPage
     │           ├── /settings             → SettingsPage
     │           ├── /info                 → InfoPage
-    │           └── /profile              → ProfilePage
+    │           ├── /profile              → ProfilePage
+    │           └── RequireAdmin          → only for Admins of the current organization
+    │               └── /benutzer         → BenutzerPage
     ├── /passwort-zuruecksetzen           → ResetPasswordPage (signed in or not, no app frame)
+    ├── /einladung-annehmen               → AcceptInvitationPage (signed in or not, no app frame)
     └── *                                 → NotFoundPage
 ```
 
@@ -123,6 +127,7 @@ Pages outside the frame (sign-in) set their own `<title>`. The title must be **o
 The frame contains no theme setup. Theme, `CssBaseline` and date localisation are
 set up once for the whole app in `app/providers/AppProviders.tsx`.
 
+
 ## Key decisions
 
 - **One layout for all pages** instead of each page drawing its own menu: no duplication,
@@ -151,6 +156,11 @@ with real content from the feature (`@/features/<feature>`). Nothing else change
 
 **Add a page without the frame** (e.g. a public page): add it next to `AppLayout`
 in `router.tsx`, not inside it, and let the page set its own `<title>`.
+
+## Shared components for forms and full-screen pages
+- `components/FormField.tsx`: use this instead of MUI's `TextField`. Our fields are 40px high, so the label sits above.
+- `components/CenteredCard.tsx`: a page with one card and no menu, e.g. for links from e-mails.
+- `components/LoadingIndicator.tsx` and `components/RetryAlert.tsx`: loading, and "Erneut versuchen" after an error.
 
 ## Current limitations / TODO
 

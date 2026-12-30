@@ -22,7 +22,7 @@ services:
     image: axllent/mailpit:latest
     container_name: planx-mailpit
     ports:
-      - "1025:1035" # SMTP: the backend sends emails here
+      - "1025:1025" # SMTP: the backend sends emails here
       - "8025:8025" # Web UI: open http://localhost:8025 to read them
 
 volumes:

@@ -1,6 +1,6 @@
 # E-mails
 
-> **Status:** Password reset done · Invitations: planned · **Last updated:** 2026-12-29
+> **Status:** Password reset and invitations done · **Last updated:** 2026-12-30
 
 ## Purpose
 PlanX sends German e-mails, for example the link for a new password. Every e-mail has an HTML
