@@ -98,6 +98,30 @@ public class InvitationService {
         }
     }
 
+    // --- For the PlanX team: only invitations of Admins ---
+
+    public List<Invitation> findAdminInvitations(UUID organizationId) {
+        return invitations.findByOrganization(organizationId).stream()
+            .filter(invitation -> invitation.role() == MembershipRole.ADMIN)
+            .toList();
+    }
+
+    public Invitation resendAdminInvitation(UUID organizationId, UUID invitationId) {
+        checkIsAdminInvitation(organizationId, invitationId);
+        return resend(organizationId, invitationId);
+    }
+
+    public void withdrawAdminInvitation(UUID organizationId, UUID invitationId) {
+        checkIsAdminInvitation(organizationId, invitationId);
+        withdraw(organizationId, invitationId);
+    }
+
+    private void checkIsAdminInvitation(UUID organizationId, UUID invitationId) {
+        if (findAdminInvitations(organizationId).stream().noneMatch(i -> i.id().equals(invitationId))) {
+            throw new InvitationNotFoundException();
+        }
+    }
+
     // --- For someone new, with the link from the e-mail ---
 
     public InvitationLink checkLink(String token) {

@@ -19,6 +19,8 @@ import java.util.Map;
 /** Turns auth errors into ProblemDetail (RFC 9457) with German texts. Only for this package. */
 @RestControllerAdvice(
     assignableTypes = {
+        InvitationController.class,
+        AdminInvitationController.class,
         AuthController.class,
         PasswordResetController.class,
         InvitationController.class,
@@ -82,8 +84,8 @@ class AuthExceptionHandler {
             "Einladung nicht möglich",
             switch (e.getReason()) {
                 case ALREADY_INVITED -> "Diese Person ist bereits eingeladen. Sie können die Einladung erneut senden.";
-                case ALREADY_MEMBER -> "Diese Person gehört bereits zu Ihrer Organisation.";
-                case MEMBERSHIP_DISABLED -> "Diese Person ist in Ihrer Organisation deaktiviert.";
+                case ALREADY_MEMBER -> "Diese Person gehört bereits zu dieser Organisation.";
+                case MEMBERSHIP_DISABLED -> "Diese Person ist in dieser Organisation deaktiviert.";
                 case ACCOUNT_DISABLED -> "Diese Person kann nicht eingeladen werden. Bitte wenden Sie sich an PlanX.";
             });
     }
@@ -101,7 +103,7 @@ class AuthExceptionHandler {
         return problem(
             HttpStatus.TOO_MANY_REQUESTS,
             "Zu viele Einladungen",
-            "Ihre Organisation hat sehr viele Einladungen verschickt. Bitte versuchen Sie es in einer Stunde erneut.");
+            "Diese Organisation hat sehr viele Einladungen verschickt. Bitte versuchen Sie es in einer Stunde erneut.");
     }
 
     /** Same format as a failed @Valid, so the frontend can show the text at the password field. */
