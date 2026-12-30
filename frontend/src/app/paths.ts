@@ -14,4 +14,6 @@ export const paths = {
   selectOrganization: '/organisation-waehlen',
   resetPassword: '/passwort-zuruecksetzen',
   benutzer: '/benutzer',
+  acceptInvitation: '/einladung-annehmen',
+  receivedInvitations: '/einladungen',
 } as const;

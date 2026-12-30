@@ -18,6 +18,8 @@ import { ProfilePage } from '@/pages/ProfilePage';
 import { SelectOrganizationPage } from '@/pages/SelectOrganizationPage';
 import { ResetPasswordPage } from '@/pages/ResetPasswordPage';
 import { BenutzerPage } from '@/pages/BenutzerPage';
+import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage';
+import { ReceivedInvitationsPage } from '@/pages/ReceivedInvitationsPage';
 
 export const router = createBrowserRouter([
   {
@@ -40,6 +42,7 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           { path: paths.selectOrganization, element: <SelectOrganizationPage /> },
+          { path: paths.receivedInvitations, element: <ReceivedInvitationsPage /> },
           {
             // Every page inside the app frame (sidebar + header)
             element: <AppLayout />,
@@ -97,6 +100,7 @@ export const router = createBrowserRouter([
       },
       // Works signed in or not, so it's outside both guards
       { path: paths.resetPassword, element: <ResetPasswordPage /> },
+      { path: paths.acceptInvitation, element: <AcceptInvitationPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

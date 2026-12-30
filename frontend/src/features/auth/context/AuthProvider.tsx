@@ -72,6 +72,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
+    const refreshSession = async () => {
+      const next = await authApi.fetchSession();
+      // The first organization of someone who had none: no need to ask which one
+      const onlyOne = next && !next.currentOrganization && next.organizations.length === 1;
+      replaceSession(onlyOne ? await authApi.selectOrganization(next.organizations[0].id) : next);
+    };
+
     const requestPasswordReset = async (email: string) => {
       try {
         await authApi.requestPasswordReset(email);
@@ -97,10 +104,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       organization: session?.currentOrganization ?? null,
       organizations: session?.organizations ?? [],
-      needsOrganization: session?.organizationSelectionRequired ?? false,
+      needsOrganization:
+        session !== null && !session.currentOrganization && session.organizations.length > 0,
       signIn,
       signOut,
       selectOrganization,
+      refreshSession,
       requestPasswordReset,
       resetPassword,
     };
