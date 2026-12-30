@@ -106,8 +106,37 @@ Every table also has `created_at` and `updated_at`.
 |---|---|---|
 | Local | Docker Postgres 17 (`docker-compose.yml`) | the app on start (your branch) |
 | Tests / CI | Testcontainers Postgres 17 | the tests, fresh every run |
-| Shared dev | Supabase (EU) | the app on start, **only from up-to-date `main`** |
+| Shared dev | Supabase project `planx-dev` (EU) | the app on start, **only from up-to-date `main`** |
 | Production | (planned, EU) | deployment pipeline |
+
+## Shared development database (Supabase)
+
+- **Development only, with made-up data.** Never enter real participants or staff. Production gets its own database.
+- **Feature branches use local Docker.** Only an up-to-date `main` runs against Supabase, because an
+  unfinished migration would affect everyone.
+- **Connection:** session pooler, port 5432 (not 6543). The values are in `backend/.env`, which is
+  git-ignored. See `backend/.env.example`.
+- **`DB_POOL_SIZE=5`:** the free plan allows 15 connections in total, and a backend takes up to 10 by default.
+- **The Data API is off.** Only our backend talks to the database.
+- **Free plan:** the project pauses after about 7 days with little activity (resume it in the dashboard),
+  and there are no automatic backups.
+
+**Switch to local Docker:** comment out the `DB_` lines in `backend/.env` with `#` and restart the backend.
+The `Database:` line in the log shows which database is in use.
+
+## How to change the database
+
+1. On a feature branch, switch to local Docker.
+2. Add a migration in `backend/src/main/resources/db/migration/`, named
+   `V<yyyy_MM_dd_HHmm>__<module>_<what>.sql`, e.g. `V2027_01_04_1000__organization_add_phone.sql`.
+3. Update the entity, then run `./mvnw verify`.
+4. Open a PR and merge it.
+5. Switch to `main`, pull, switch back to Supabase and start the backend. Flyway applies the migration once for everyone.
+
+Rules:
+- **Only Flyway changes tables**, never the Supabase dashboard or DataGrip. Editing test data there is fine.
+- **Never edit or delete a merged migration.** Fix mistakes with a new one.
+- **Your migration must be the newest when you merge.** If a newer one was merged first, rename yours to the current time.
 
 ## Tests
 
