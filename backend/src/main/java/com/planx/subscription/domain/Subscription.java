@@ -39,4 +39,10 @@ public class Subscription extends BaseEntity {
         this.plan = plan;
     }
 
+    /** Ends this subscription now, e.g. because the organization gets another plan. */
+    public void end() {
+        status = SubscriptionStatus.CANCELLED;
+        expiresAt = Instant.now();
+    }
+
 }

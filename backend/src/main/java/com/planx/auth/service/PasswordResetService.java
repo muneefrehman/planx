@@ -1,11 +1,10 @@
 package com.planx.auth.service;
 
+import com.planx.auth.UserSessions;
 import com.planx.auth.domain.TokenPurpose;
 import com.planx.user.UserAccounts;
 import com.planx.user.UserStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.session.FindByIndexNameSessionRepository;
-import org.springframework.session.Session;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +27,7 @@ public class PasswordResetService {
     private final PasswordPolicy passwordPolicy;
     private final PasswordEncoder passwordEncoder;
     private final UserAccounts userAccounts;
-    private final FindByIndexNameSessionRepository<? extends Session> sessions;
+    private final UserSessions sessions;
 
     PasswordResetService(
         PasswordResetMailer mailer,
@@ -36,7 +35,7 @@ public class PasswordResetService {
         PasswordPolicy passwordPolicy,
         PasswordEncoder passwordEncoder,
         UserAccounts userAccounts,
-        FindByIndexNameSessionRepository<? extends Session> sessions) {
+        UserSessions sessions) {
         this.mailer = mailer;
         this.tokens = tokens;
         this.passwordPolicy = passwordPolicy;
@@ -73,12 +72,7 @@ public class PasswordResetService {
             .id();
 
         userAccounts.resetPassword(userId, passwordEncoder.encode(newPassword));
-        endAllSessions(userId);
-    }
-
-    /** Whoever was logged in with the old password is out, on every device. */
-    private void endAllSessions(UUID userId) {
-        sessions.findByPrincipalName(userId.toString()).keySet().forEach(sessions::deleteById);
+        sessions.endAll(userId); // whoever was logged in with the old password is out
     }
 
 }

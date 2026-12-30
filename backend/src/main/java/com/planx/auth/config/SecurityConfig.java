@@ -38,6 +38,7 @@ class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/auth/invitation-link/**").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                 .requestMatchers("/error").permitAll()
+                .requestMatchers("/api/admin/**").hasRole("SUPER_ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll())
             // CSRF for a single-page app: XSRF-TOKEN cookie (readable by JS), X-XSRF-TOKEN header
