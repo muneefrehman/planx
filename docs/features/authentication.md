@@ -1,6 +1,6 @@
 # Authentication
 
-> **Status:** Done: login, organization selection, password reset · Invitations: planned (step 12.6) · **Last updated:** 2026-12-29
+> **Status:** Done: login, organization selection, password reset · Invitations: see [invitations.md](invitations.md) · **Last updated:** 2026-12-30
 
 ## Purpose
 
@@ -38,8 +38,9 @@ shown to signed-in users.
 | Password reset  | `auth/service/PasswordResetService.java`, `PasswordResetMailer.java`, `auth/web/PasswordResetController.java`| Rules, sending in the background, API                  |
 | Password rules  | `auth/service/PasswordPolicy.java`, `resources/common-passwords.txt`| Length and easy-to-guess passwords                  |
 | Link validity  | `auth/config/LinkProperties.java`, `planx.auth.links` in `application.yml`| 30 minutes (reset), 7 days (invitation)                  |
-| Reset page  | `features/auth/components/ResetPassword.tsx`, `ResetPasswordForm.tsx`, `pages/ResetPasswordPage.tsx`| `/passwort-zuruecksetzen`                  |
+| Reset page  | `features/auth/components/ResetPassword.tsx`, `NewPasswordForm.tsx` (also used for invitations), `pages/ResetPasswordPage.tsx`| `/passwort-zuruecksetzen`                  |
 | Tests  | `OneTimeTokenSchemaTests`, `OneTimeTokenServiceTests`, `PasswordPolicyTests`, `PasswordResetApiTests`| Links, rules, API                  |
+| Token from a link  | `lib/useLinkToken.ts`| Reads the token and removes it from the address bar                  |
 
 
 Outside the feature, always import from `@/features/auth`:

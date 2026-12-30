@@ -65,6 +65,27 @@ class EmailTests {
         assertThat(get("/view/latest.html")).contains("&lt;img src=x").doesNotContain("<img");
     }
 
+    @Test
+    void sendsAnInvitationToSomeoneNew() throws Exception {
+        emails.sendInvitation("neu@example.com", "Bildungsträger Süd", "secret-token", Duration.ofDays(7));
+
+        assertThat(get("/view/latest.txt"))
+            .contains(
+                "Bildungsträger Süd hat Sie eingeladen",
+                "7 Tage gültig",
+                "http://localhost:5173/einladung-annehmen#token=secret-token");
+    }
+
+    @Test
+    void sendsAnInvitationToSomeoneWithAnAccount() throws Exception {
+        emails.sendInvitationToExistingUser(
+            "erika@example.com", "Erika Müller", "Bildungsträger Süd", Duration.ofDays(7));
+
+        assertThat(get("/view/latest.txt"))
+            .contains("Guten Tag Erika Müller,", "bestehenden Konto", "http://localhost:5173/einladungen")
+            .doesNotContain("token");
+    }
+
     private static String get(String path) throws IOException, InterruptedException {
         URI uri = URI.create("http://" + mailpit.getHost() + ":" + mailpit.getMappedPort(WEB_PORT) + path);
         try (HttpClient client = HttpClient.newHttpClient()) {

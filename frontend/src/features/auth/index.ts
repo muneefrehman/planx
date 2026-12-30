@@ -8,3 +8,5 @@ export { roleLabels } from './roleLabels';
 export { default as SignIn } from './components/SignIn';
 export type { User, Organization, MembershipRole } from './types';
 export { default as ResetPassword } from './components/ResetPassword';
+export { default as RequireAdmin } from './components/RequireAdmin';
+export { default as NewPasswordForm } from './components/NewPasswordForm';

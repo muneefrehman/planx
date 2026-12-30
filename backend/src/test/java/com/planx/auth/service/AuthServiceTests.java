@@ -15,10 +15,8 @@ import com.planx.organization.OrganizationSummary;
 import com.planx.organization.Organizations;
 import com.planx.shared.security.MembershipRole;
 import com.planx.shared.security.PlanxPrincipal;
-import com.planx.user.UserAccounts;
-import com.planx.user.UserCredentials;
-import com.planx.user.UserMembership;
-import com.planx.user.UserStatus;
+import com.planx.user.*;
+
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -45,6 +43,7 @@ class AuthServiceTests {
     private final String hash = encoder.encode(PASSWORD);
 
     private final UserAccounts userAccounts = mock(UserAccounts.class);
+    private final UserInvitations userInvitations = mock(UserInvitations.class);
     private final Organizations organizations = mock(Organizations.class);
     private final AuthProperties properties =
         new AuthProperties(Duration.ofHours(12), 5, Duration.ofMinutes(15), 10, Duration.ofMinutes(1));
@@ -182,7 +181,7 @@ class AuthServiceTests {
     }
 
     private AuthService newService(LoginRateLimiter rateLimiter) {
-        return new AuthService(userAccounts, organizations, encoder, rateLimiter, properties);
+        return new AuthService(userAccounts, userInvitations, organizations, encoder, rateLimiter, properties);
     }
 
     private UserCredentials givenUser(UserStatus status, boolean superAdmin, Instant lockedUntil) {

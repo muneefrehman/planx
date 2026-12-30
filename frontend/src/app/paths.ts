@@ -13,4 +13,7 @@ export const paths = {
   profile: '/profile',
   selectOrganization: '/organisation-waehlen',
   resetPassword: '/passwort-zuruecksetzen',
+  benutzer: '/benutzer',
+  acceptInvitation: '/einladung-annehmen',
+  receivedInvitations: '/einladungen',
 } as const;

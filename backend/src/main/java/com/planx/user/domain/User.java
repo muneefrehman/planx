@@ -82,4 +82,11 @@ public class User extends BaseEntity {
         lockedUntil = null;
     }
 
+    /** An invited person chose their name and password: from now on they can log in. */
+    public void activate(String newFullName, String newPasswordHash) {
+        fullName = newFullName;
+        passwordHash = newPasswordHash;
+        status = UserStatus.ACTIVE;
+    }
+
 }

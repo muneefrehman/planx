@@ -21,6 +21,8 @@ export interface AuthContextValue {
   needsOrganization: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Loads the session again, e.g. after accepting an invitation to another organization. */
+  refreshSession: () => Promise<void>;
   selectOrganization: (organizationId: string) => Promise<void>;
   /** Asks the backend to send a reset link by e-mail. */
   requestPasswordReset: (email: string) => Promise<void>;
