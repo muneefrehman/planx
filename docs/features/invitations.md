@@ -1,6 +1,6 @@
 # Invitations
 
-> **Status:** Done, except the Super Admin page · **Last updated:** 2026-12-30
+> **Status:** Done · **Last updated:** 2026-12-30
 
 ## Purpose
 Nobody can register on their own. People join an organization by invitation: the PlanX team invites an organization's first Admin, and Admins invite everyone else.
@@ -10,11 +10,12 @@ Nobody can register on their own. People join an organization by invitation: the
 |---|---|---|
 | Rules and data | `user/UserInvitations.java`, `user/service/UserInvitationService.java`, `user/domain/Membership.java` | Invite, renew, withdraw, accept |
 | Links, limits, e-mails | `auth/service/InvitationService.java`, `InvitationMailer.java` | Connects the rules with tokens and e-mails |
-| API | `auth/web/InvitationController.java`, `ReceivedInvitationController.java` | For those who invite / for those invited |
+| API | `auth/web/InvitationController.java`, `AdminInvitationController.java`, `ReceivedInvitationController.java` | For Admins / for the PlanX team / for those invited |
 | Admin page | `features/invitations/components/InviteForm.tsx`, `InvitationList.tsx`, `pages/BenutzerPage.tsx` | `/benutzer` |
 | New people | `features/invitations/components/AcceptInvitationLink.tsx` | `/einladung-annehmen` |
 | Existing users | `features/invitations/components/ReceivedInvitations.tsx` | `/einladungen` |
 | Tests | `UserInvitationsTests`, `InvitationApiTests`, `EmailTests` | Rules, API, e-mails |
+| Super Admin | `features/organizations/components/AdminInvitationsDialog.tsx` | Same form and list, opened from `/organisationen` |
 
 ## How it works
 An invitation is a membership with the status `INVITED`. It gives no access until it is accepted.
@@ -34,7 +35,10 @@ Admin invites an address
 | Admin | `POST /api/invitations` (`email`, `role`) | `201`, or `409` if already invited or a member |
 | Admin | `POST /api/invitations/{id}/resend` | `200`, valid for 7 more days |
 | Admin | `DELETE /api/invitations/{id}` | `204` |
+| Super Admin | `GET /api/admin/organizations/{organizationId}/invitations` | Invitations of Admins only |
 | Super Admin | `POST /api/admin/organizations/{organizationId}/invitations` (`email`) | `201`, the role is always Admin |
+| Super Admin | `POST /api/admin/organizations/{organizationId}/invitations/{id}/resend`| `200`, or `404` if it isn't an Admin invitation |
+| Super Admin | `DELETE /api/admin/organizations/{organizationId}/invitations/{id}` | `204`, or `404` if it isn't an Admin invitation |
 | Anyone with the link | `POST /api/auth/invitation-link/check` (`token`) | E-mail address and organization names, or `410` |
 | Anyone with the link | `POST /api/auth/invitation-link/accept` (`token`, `fullName`, `password`) | `204`, `400` or `410` |
 | Signed in | `GET /api/auth/invitations` | Own open invitations |
@@ -52,7 +56,6 @@ Admin invites an address
 - **At most 50 invitation e-mails per organization per hour.**
 
 ## Current limitations / TODO
-- No page yet for the Super Admin's invitations (step 13).
 - `/benutzer` only shows invitations. The list of users, changing roles and disabling people come later.
 - People who never accept stay in the list until an Admin withdraws the invitation. A cleanup job is missing.
 - A failed e-mail is only logged. The Admin can send the invitation again.

@@ -40,6 +40,7 @@ The layout is in `components/` (not in a feature) because every feature uses it.
 | Menu + profile menu: Einstellungen       | `/settings`   | `SettingsPage`   | Einstellungen        | Placeholder              |
 | Header "i" button, profile menu (phones) | `/info`       | `InfoPage`       | Info                 | Placeholder              |
 | Profile menu: Profil                     | `/profile`    | `ProfilePage`    | Profil               | Placeholder              |
+| Menu: Organisationen (Super Admin only)                     | `/organisationen`    | `OrganisationenPage`    | Organisationen               | Done              |
 | (not signed in)                          | `/sign-in`    | `SignInPage`     | (set by the page)    | Done (simulated backend) |
 | (anything else)                          | `*`           | `NotFoundPage`   | (none)               | Done                     |
 
@@ -69,8 +70,10 @@ router.tsx
     │           ├── /settings             → SettingsPage
     │           ├── /info                 → InfoPage
     │           ├── /profile              → ProfilePage
-    │           └── RequireAdmin          → only for Admins of the current organization
-    │               └── /benutzer         → BenutzerPage
+    │           ├── RequireAdmin          → only for Admins of the current organization
+    │           │   └── /benutzer         → BenutzerPage
+    │           └── RequireSuperAdmin     → only for the PlanX team
+    │               └── /organisationen   → OrganisationenPage
     ├── /passwort-zuruecksetzen           → ResetPasswordPage (signed in or not, no app frame)
     ├── /einladung-annehmen               → AcceptInvitationPage (signed in or not, no app frame)
     └── *                                 → NotFoundPage
@@ -90,6 +93,9 @@ Because the highlight comes from the URL (not from component state), it is corre
 a reload, with the browser's back/forward buttons, and when a link is opened directly.
 Sub-pages (e.g. `/teilnehmer/123`) highlight their parent item. Pages that are not in the
 side menu (`/info`, `/profile`) highlight nothing.
+
+`superAdminItems` in `navItems.tsx` are only shown to Super Admins. The desktop menu (`MenuContent.tsx`)
+and the phone menu (`MobileNav.tsx`) each render their own list, so a new group of entries must be added to both.
 
 ### Page titles
 
