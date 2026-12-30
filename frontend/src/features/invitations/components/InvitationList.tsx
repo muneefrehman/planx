@@ -22,9 +22,14 @@ import {
 
 const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 
-export default function InvitationList() {
-  const invitations = useInvitations();
-  const resend = useResendInvitation();
+interface InvitationListProps {
+  /** Only for the PlanX team: shows the invited Admins of this organization. */
+  organizationId?: string;
+}
+
+export default function InvitationList({ organizationId }: InvitationListProps) {
+  const invitations = useInvitations(organizationId);
+  const resend = useResendInvitation(organizationId);
   const withdraw = useWithdrawInvitation();
   const [toWithdraw, setToWithdraw] = useState<Invitation | null>(null);
 

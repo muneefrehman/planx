@@ -28,3 +28,8 @@ export function errorMessage(error: unknown, fallback: string): string {
   }
   return fallback;
 }
+
+/** The backend's messages per form field, e.g. { name: 'Bitte geben Sie einen Namen ein.' }. */
+export function fieldErrors(error: unknown): Record<string, string> {
+  return (isAxiosError<ProblemDetail>(error) && error.response?.data?.errors) || {};
+}

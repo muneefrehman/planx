@@ -7,6 +7,7 @@ import DescriptionRoundedIcon from '@mui/icons-material/DescriptionRounded';
 import ContentPasteSearchRoundedIcon from '@mui/icons-material/ContentPasteSearchRounded';
 import OutboxRoundedIcon from '@mui/icons-material/OutboxRounded';
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
+import BusinessRoundedIcon from '@mui/icons-material/BusinessRounded';
 import { paths } from '@/app/paths';
 
 export interface NavItemData {
@@ -36,11 +37,21 @@ export const mainItems: NavItemData[] = [
   { id: 'upload', label: 'Upload', icon: <OutboxRoundedIcon />, path: paths.upload },
 ];
 
+/** Only for the PlanX team. */
+export const superAdminItems: NavItemData[] = [
+  {
+    id: 'organisationen',
+    label: 'Organisationen',
+    icon: <BusinessRoundedIcon />,
+    path: paths.organisationen,
+  },
+];
+
 export const bottomItems: NavItemData[] = [
   { id: 'settings', label: 'Einstellungen', icon: <SettingsRoundedIcon />, path: paths.settings },
 ];
 
-const allItems = [...mainItems, ...bottomItems];
+const allItems = [...mainItems, ...superAdminItems, ...bottomItems];
 
 // Which menu item belongs to the current URL?
 // "/teilnehmer" and later "/teilnehmer/123" both highlight "teilnehmer".

@@ -16,4 +16,5 @@ export const paths = {
   benutzer: '/benutzer',
   acceptInvitation: '/einladung-annehmen',
   receivedInvitations: '/einladungen',
+  organisationen: '/organisationen',
 } as const;

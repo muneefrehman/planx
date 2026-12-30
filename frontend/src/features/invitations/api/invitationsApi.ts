@@ -12,28 +12,40 @@ export interface Invitation {
   expired: boolean;
 }
 
-export async function fetchInvitations(): Promise<Invitation[]> {
-  const response = await apiClient.get<Invitation[]>('/invitations');
+/**
+ * Admins work with the invitations of their own organization (no organizationId).
+ * The PlanX team gives an organizationId and only works with the invitations of its Admins.
+ */
+function invitationsUrl(organizationId?: string): string {
+  return organizationId ? `/admin/organizations/${organizationId}/invitations` : '/invitations';
+}
+
+export async function fetchInvitations(organizationId?: string): Promise<Invitation[]> {
+  const response = await apiClient.get<Invitation[]>(invitationsUrl(organizationId));
   return response.data;
 }
 
-export async function sendInvitation(input: {
-  email: string;
-  role: MembershipRole;
-}): Promise<Invitation> {
+/** With an organizationId, the role is always Admin. */
+export async function sendInvitation(
+  input: { email: string; role: MembershipRole },
+  organizationId?: string,
+): Promise<Invitation> {
   await ensureCsrfToken();
-  const response = await apiClient.post<Invitation>('/invitations', input);
+  const body = organizationId ? { email: input.email } : input;
+  const response = await apiClient.post<Invitation>(invitationsUrl(organizationId), body);
   return response.data;
 }
 
 /** Sends the e-mail again. The invitation is then valid for another 7 days. */
-export async function resendInvitation(id: string): Promise<Invitation> {
+export async function resendInvitation(id: string, organizationId?: string): Promise<Invitation> {
   await ensureCsrfToken();
-  const response = await apiClient.post<Invitation>(`/invitations/${id}/resend`);
+  const response = await apiClient.post<Invitation>(
+    `${invitationsUrl(organizationId)}/${id}/resend`,
+  );
   return response.data;
 }
 
-export async function withdrawInvitation(id: string): Promise<void> {
+export async function withdrawInvitation(id: string, organizationId?: string): Promise<void> {
   await ensureCsrfToken();
-  await apiClient.delete(`/invitations/${id}`);
+  await apiClient.delete(`${invitationsUrl(organizationId)}/${id}`);
 }
