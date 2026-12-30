@@ -5,9 +5,6 @@ import com.planx.auth.service.OrganizationNotAvailableException;
 import com.planx.auth.service.TooManyLoginAttemptsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
-import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.validation.FieldError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.planx.auth.service.InvalidLinkException;
@@ -17,12 +14,13 @@ import com.planx.auth.service.InvitationNotFoundException;
 import com.planx.auth.service.TooManyInvitationsException;
 import com.planx.user.InvitationNotPossibleException;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Turns auth errors into ProblemDetail (RFC 9457) with German texts. Only for this package. */
 @RestControllerAdvice(
     assignableTypes = {
+        InvitationController.class,
+        AdminInvitationController.class,
         AuthController.class,
         PasswordResetController.class,
         InvitationController.class,
@@ -86,8 +84,8 @@ class AuthExceptionHandler {
             "Einladung nicht möglich",
             switch (e.getReason()) {
                 case ALREADY_INVITED -> "Diese Person ist bereits eingeladen. Sie können die Einladung erneut senden.";
-                case ALREADY_MEMBER -> "Diese Person gehört bereits zu Ihrer Organisation.";
-                case MEMBERSHIP_DISABLED -> "Diese Person ist in Ihrer Organisation deaktiviert.";
+                case ALREADY_MEMBER -> "Diese Person gehört bereits zu dieser Organisation.";
+                case MEMBERSHIP_DISABLED -> "Diese Person ist in dieser Organisation deaktiviert.";
                 case ACCOUNT_DISABLED -> "Diese Person kann nicht eingeladen werden. Bitte wenden Sie sich an PlanX.";
             });
     }
@@ -105,7 +103,7 @@ class AuthExceptionHandler {
         return problem(
             HttpStatus.TOO_MANY_REQUESTS,
             "Zu viele Einladungen",
-            "Ihre Organisation hat sehr viele Einladungen verschickt. Bitte versuchen Sie es in einer Stunde erneut.");
+            "Diese Organisation hat sehr viele Einladungen verschickt. Bitte versuchen Sie es in einer Stunde erneut.");
     }
 
     /** Same format as a failed @Valid, so the frontend can show the text at the password field. */
@@ -114,24 +112,6 @@ class AuthExceptionHandler {
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Ungültige Eingabe", "Bitte prüfen Sie Ihre Eingaben.");
         problem.setProperty("errors", Map.of("password", e.getMessage()));
         return problem;
-    }
-
-    /** @Valid failed: one German message per field, e.g. {"errors": {"email": "Bitte geben Sie ..."}}. */
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    ProblemDetail invalidInput(MethodArgumentNotValidException e) {
-        Map<String, String> errors = new LinkedHashMap<>();
-        for (FieldError error : e.getBindingResult().getFieldErrors()) {
-            errors.putIfAbsent(error.getField(), error.getDefaultMessage());
-        }
-        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Ungültige Eingabe", "Bitte prüfen Sie Ihre Eingaben.");
-        problem.setProperty("errors", errors);
-        return problem;
-    }
-
-    /** Body missing or not valid JSON. */
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    ProblemDetail unreadableBody() {
-        return problem(HttpStatus.BAD_REQUEST, "Ungültige Anfrage", "Die Anfrage konnte nicht gelesen werden.");
     }
 
     private static ProblemDetail problem(HttpStatus status, String title, String detail) {

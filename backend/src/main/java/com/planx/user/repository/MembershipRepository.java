@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,4 +37,23 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
             where m.id = :id and m.organizationId = :organizationId
               and m.status = com.planx.user.domain.MembershipStatus.INVITED""")
     int deleteInvitation(UUID id, UUID organizationId);
+
+    @Query("""
+            select m.user.id from Membership m
+            where m.organizationId = :organizationId
+              and m.status = com.planx.user.domain.MembershipStatus.ACTIVE""")
+    List<UUID> findActiveUserIds(UUID organizationId);
+
+    @Query("""
+            select m.organizationId as organizationId, count(m) as members from Membership m
+            where m.organizationId in :organizationIds
+              and m.status = com.planx.user.domain.MembershipStatus.ACTIVE
+            group by m.organizationId""")
+    List<MemberCount> countActive(Collection<UUID> organizationIds);
+
+    interface MemberCount {
+        UUID getOrganizationId();
+
+        long getMembers();
+    }
 }

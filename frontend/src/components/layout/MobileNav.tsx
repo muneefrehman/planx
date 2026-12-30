@@ -1,3 +1,4 @@
+import { useAuth } from '@/features/auth';
 import { useState } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -5,7 +6,7 @@ import Drawer from '@mui/material/Drawer';
 import Typography from '@mui/material/Typography';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { mainItems, bottomItems } from './navItems';
+import { mainItems, superAdminItems, bottomItems } from './navItems';
 import type { NavItemData } from './navItems';
 import ColorModeSwitch from '@/app/theme/ColorModeSwitch';
 import logo from '@/assets/logo.svg';
@@ -77,6 +78,7 @@ interface MobileNavProps {
 }
 
 export default function MobileNav({ selected, onSelect }: MobileNavProps) {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
 
   const select = (id: string) => {
@@ -210,6 +212,7 @@ export default function MobileNav({ selected, onSelect }: MobileNavProps) {
 
           {renderItems(mainItems)}
           <Box role="separator" sx={{ height: '1px', bgcolor: 'planx.cardBorder', my: 1 }} />
+          {user?.superAdmin && renderItems(superAdminItems)}
           {renderItems(bottomItems)}
 
           {/* Pushes the D / L switch to the bottom */}

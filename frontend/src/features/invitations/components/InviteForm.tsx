@@ -12,11 +12,16 @@ import { useSendInvitation } from '../hooks/useInvitations';
 
 const roles = Object.keys(roleLabels) as MembershipRole[];
 
-export default function InviteForm() {
+interface InviteFormProps {
+  /** Only for the PlanX team: invites an Admin to this organization. */
+  organizationId?: string;
+}
+
+export default function InviteForm({ organizationId }: InviteFormProps) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<MembershipRole>('COACH');
   const [emailMissing, setEmailMissing] = useState(false);
-  const send = useSendInvitation();
+  const send = useSendInvitation(organizationId);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -45,7 +50,7 @@ export default function InviteForm() {
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         spacing={2}
-        useFlexGap // otherwise Stack overrides the button's margin
+        useFlexGap
         sx={{ alignItems: { sm: 'flex-start' } }}
       >
         <FormField
@@ -58,20 +63,21 @@ export default function InviteForm() {
           autoComplete="off"
           fullWidth
         />
-        <FormField
-          select
-          label="Rolle"
-          value={role}
-          onChange={(event) => setRole(event.target.value as MembershipRole)}
-          sx={{ minWidth: 180 }}
-        >
-          {roles.map((option) => (
-            <MenuItem key={option} value={option}>
-              {roleLabels[option]}
-            </MenuItem>
-          ))}
-        </FormField>
-        {/* 24px: the height of the labels, so the button lines up with the fields */}
+        {!organizationId && (
+          <FormField
+            select
+            label="Rolle"
+            value={role}
+            onChange={(event) => setRole(event.target.value as MembershipRole)}
+            sx={{ minWidth: 180 }}
+          >
+            {roles.map((option) => (
+              <MenuItem key={option} value={option}>
+                {roleLabels[option]}
+              </MenuItem>
+            ))}
+          </FormField>
+        )}
         <Button
           type="submit"
           variant="contained"

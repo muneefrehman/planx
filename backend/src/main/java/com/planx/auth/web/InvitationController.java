@@ -2,7 +2,6 @@ package com.planx.auth.web;
 
 import com.planx.auth.service.InvitationService;
 import com.planx.shared.security.CurrentUser;
-import com.planx.shared.security.MembershipRole;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
@@ -52,12 +51,4 @@ class InvitationController {
         invitations.withdraw(CurrentUser.organizationId(), id);
     }
 
-    /** The PlanX team invites an organization's Admin, usually the first one. */
-    @PostMapping("/api/admin/organizations/{organizationId}/invitations")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
-    @ResponseStatus(HttpStatus.CREATED)
-    InvitationResponse inviteAdmin(
-        @PathVariable UUID organizationId, @Valid @RequestBody AdminInvitationRequest body) {
-        return InvitationResponse.of(invitations.invite(organizationId, body.email(), MembershipRole.ADMIN));
-    }
 }

@@ -1,8 +1,9 @@
+import { useAuth } from '@/features/auth';
 import Stack from '@mui/material/Stack';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Tooltip from '@mui/material/Tooltip';
-import { mainItems, bottomItems } from './navItems';
+import { mainItems, superAdminItems, bottomItems } from './navItems';
 import type { NavItemData } from './navItems';
 
 const ICON_SIZE = 22;
@@ -46,6 +47,7 @@ interface MenuContentProps {
 }
 
 export default function MenuContent({ selected, onSelect }: MenuContentProps) {
+  const { user } = useAuth();
   const renderItems = (items: NavItemData[]) =>
     items.map((item) => (
       <NavItem
@@ -68,6 +70,7 @@ export default function MenuContent({ selected, onSelect }: MenuContentProps) {
       <Stack spacing={2} sx={{ alignItems: 'center' }}>
         {renderItems(mainItems)}
         <Box role="separator" sx={{ width: 43, height: '1px', bgcolor: 'planx.navDivider' }} />
+        {user?.superAdmin && renderItems(superAdminItems)}
       </Stack>
       <Stack sx={{ alignItems: 'center' }}>{renderItems(bottomItems)}</Stack>
     </Stack>

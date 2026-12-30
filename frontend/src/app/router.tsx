@@ -1,6 +1,12 @@
 import { createBrowserRouter, Outlet } from 'react-router';
 import AppLayout from '@/components/layout/AppLayout';
-import { AuthProvider, RedirectIfSignedIn, RequireAdmin, RequireAuth } from '@/features/auth';
+import {
+  AuthProvider,
+  RedirectIfSignedIn,
+  RequireAdmin,
+  RequireAuth,
+  RequireSuperAdmin,
+} from '@/features/auth';
 import { paths } from '@/app/paths';
 import { CalendarPage } from '@/pages/CalendarPage';
 import { DashboardPage } from '@/pages/DashboardPage';
@@ -20,6 +26,7 @@ import { ResetPasswordPage } from '@/pages/ResetPasswordPage';
 import { BenutzerPage } from '@/pages/BenutzerPage';
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage';
 import { ReceivedInvitationsPage } from '@/pages/ReceivedInvitationsPage';
+import { OrganisationenPage } from '@/pages/OrganisationenPage';
 
 export const router = createBrowserRouter([
   {
@@ -89,6 +96,17 @@ export const router = createBrowserRouter([
                         path: paths.benutzer,
                         element: <BenutzerPage />,
                         handle: { title: 'Benutzer' },
+                      },
+                    ],
+                  },
+                  {
+                    // Only for the PlanX team
+                    element: <RequireSuperAdmin />,
+                    children: [
+                      {
+                        path: paths.organisationen,
+                        element: <OrganisationenPage />,
+                        handle: { title: 'Organisationen' },
                       },
                     ],
                   },

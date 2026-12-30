@@ -18,6 +18,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.planx.notification.Emails;
 import com.planx.organization.domain.Organization;
 import com.planx.organization.repository.OrganizationRepository;
+import com.planx.organization.domain.OrganizationStatus;
 import com.planx.shared.security.MembershipRole;
 import com.planx.shared.security.PlanxPrincipal;
 import com.planx.user.UserStatus;
@@ -50,6 +51,8 @@ class InvitationApiTests {
 
     private static final String EMAIL = "eingeladen@example.com";
     private static final String PASSWORD = "lampe regen fahrrad";
+    private static final PlanxPrincipal SUPER_ADMIN =
+        new PlanxPrincipal(UUID.randomUUID(), "team@example.com", true, null, null);
     private static final AtomicInteger NEXT_IP = new AtomicInteger(1);
 
     @Autowired MockMvc mvc;
@@ -193,12 +196,51 @@ class InvitationApiTests {
     void theSuperAdminInvitesTheFirstAdmin() throws Exception {
         String url = "/api/admin/organizations/" + nord + "/invitations";
         String body = "{\"email\":\"" + EMAIL + "\"}";
-        PlanxPrincipal superAdmin = new PlanxPrincipal(UUID.randomUUID(), "x@example.com", true, null, null);
 
         mvc.perform(json(as(admin(nord), post(url)), body)).andExpect(status().isForbidden());
-        mvc.perform(json(as(superAdmin, post(url)), body))
+        mvc.perform(json(as(SUPER_ADMIN, post(url)), body))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.role").value("ADMIN"));
+    }
+
+    @Test
+    void theSuperAdminResendsAndWithdrawsAdminInvitations() throws Exception {
+        String url = "/api/admin/organizations/" + nord + "/invitations";
+        String id = idOf(mvc.perform(json(as(SUPER_ADMIN, post(url)), "{\"email\":\"" + EMAIL + "\"}")));
+
+        mvc.perform(as(SUPER_ADMIN, get(url)))
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$[0].email").value(EMAIL));
+        mvc.perform(as(SUPER_ADMIN, post(url + "/" + id + "/resend"))).andExpect(status().isOk());
+        verify(emails, timeout(5000).times(2)).sendInvitation(eq(EMAIL), eq("Test Nord"), any(), any());
+
+        mvc.perform(as(SUPER_ADMIN, delete(url + "/" + id))).andExpect(status().isNoContent());
+        mvc.perform(as(SUPER_ADMIN, get(url))).andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(as(admin(nord), get(url))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void theSuperAdminHasNoAccessToOtherInvitations() throws Exception {
+        String url = "/api/admin/organizations/" + nord + "/invitations";
+        String id = idOf(invite(admin(nord), "COACH"));
+
+        mvc.perform(as(SUPER_ADMIN, get(url))).andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(as(SUPER_ADMIN, post(url + "/" + id + "/resend"))).andExpect(status().isNotFound());
+        mvc.perform(as(SUPER_ADMIN, delete(url + "/" + id))).andExpect(status().isNotFound());
+        mvc.perform(as(admin(nord), get("/api/invitations"))).andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void nobodyIsInvitedToADeactivatedOrganization() throws Exception {
+        Organization organization = organizations.findById(nord).orElseThrow();
+        organization.setStatus(OrganizationStatus.SUSPENDED);
+        organizations.save(organization);
+
+        String url = "/api/admin/organizations/" + nord + "/invitations";
+        mvc.perform(json(as(SUPER_ADMIN, post(url)), "{\"email\":\"" + EMAIL + "\"}"))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.title").value("Organisation nicht aktiv"));
+        assertThat(users.findByEmailIgnoreCase(EMAIL)).isEmpty();
     }
 
     @Test

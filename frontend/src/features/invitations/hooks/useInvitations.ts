@@ -1,30 +1,37 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as invitationsApi from '../api/invitationsApi';
 
-const INVITATIONS_KEY = ['invitations'] as const;
+// organizationId is only for the PlanX team. Admins leave it out: the backend knows their organization.
+const invitationsKey = (organizationId?: string) => ['invitations', organizationId ?? 'own'];
 
-/** The open and expired invitations of the current organization. */
-export function useInvitations() {
-  return useQuery({ queryKey: INVITATIONS_KEY, queryFn: invitationsApi.fetchInvitations });
+/** The open and expired invitations of an organization. */
+export function useInvitations(organizationId?: string) {
+  return useQuery({
+    queryKey: invitationsKey(organizationId),
+    queryFn: () => invitationsApi.fetchInvitations(organizationId),
+  });
 }
 
-export function useSendInvitation() {
-  return useInvitationMutation(invitationsApi.sendInvitation);
+export function useSendInvitation(organizationId?: string) {
+  return useInvitationMutation(invitationsApi.sendInvitation, organizationId);
 }
 
-export function useResendInvitation() {
-  return useInvitationMutation(invitationsApi.resendInvitation);
+export function useResendInvitation(organizationId?: string) {
+  return useInvitationMutation(invitationsApi.resendInvitation, organizationId);
 }
 
-export function useWithdrawInvitation() {
-  return useInvitationMutation(invitationsApi.withdrawInvitation);
+export function useWithdrawInvitation(organizationId?: string) {
+  return useInvitationMutation(invitationsApi.withdrawInvitation, organizationId);
 }
 
 /** Loads the list again afterwards, also after an error: someone else may have changed it. */
-function useInvitationMutation<Input, Result>(mutationFn: (input: Input) => Promise<Result>) {
+function useInvitationMutation<Input, Result>(
+  send: (input: Input, organizationId?: string) => Promise<Result>,
+  organizationId?: string,
+) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: INVITATIONS_KEY }),
+    mutationFn: (input: Input) => send(input, organizationId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: invitationsKey(organizationId) }),
   });
 }
